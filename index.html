@@ -134,6 +134,48 @@
         #ocrResultTable input:focus { border-color: var(--success); outline: none; }
         #ocrResultTable select { padding: 4px 6px; border: 1px solid #e2e8f0; border-radius: 5px; font-size: 12px; width: 100%; background: white; }
         .ocr-row-check { width: 16px; height: 16px; cursor: pointer; accent-color: var(--success); }
+        /* Gemini AI 模型管理與重試介面 */
+        .ocr-model-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: rgba(255,255,255,0.78); border: 1px solid #d6bcfa; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+        .ocr-model-summary { font-size: 12px; color: #553c9a; font-weight: 600; word-break: break-word; }
+        .ocr-model-toggle-btn { background: #6b46c1; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .ocr-model-toggle-btn:hover { background: #553c9a; }
+        .ocr-model-panel { background: #ffffff; border: 1px solid #d6bcfa; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+        .ocr-model-add-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+        .ocr-model-add-row input[type="text"] { flex: 1; min-width: 170px; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 12px; box-sizing: border-box; }
+        .ocr-pin-label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #4a5568; white-space: nowrap; cursor: pointer; }
+        .ocr-btn-add { background: #38a169; color: #fff; border: none; border-radius: 6px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .ocr-btn-add:hover { background: #2f855a; }
+        .ocr-model-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .ocr-btn-discover { flex: 1; min-width: 170px; background: #ebf8ff; color: #2b6cb0; border: 1px solid #90cdf4; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .ocr-btn-discover:hover { background: #bee3f8; }
+        .ocr-btn-discover:disabled { opacity: 0.65; cursor: not-allowed; }
+        .ocr-btn-reset { background: #edf2f7; color: #4a5568; border: 1px solid #cbd5e0; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .ocr-btn-reset:hover { background: #e2e8f0; }
+        .ocr-discover-box { background: #f7fafc; border: 1px dashed #90cdf4; border-radius: 6px; padding: 9px; margin-bottom: 10px; font-size: 12px; }
+        .ocr-discover-list { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+        .ocr-discover-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 5px; padding: 5px 8px; flex-wrap: wrap; }
+        .ocr-model-list-title { font-size: 11px; color: #718096; margin-bottom: 6px; font-weight: 600; }
+        .ocr-model-list { display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow-y: auto; }
+        .ocr-model-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; font-size: 12px; flex-wrap: wrap; }
+        .ocr-model-item.disabled { opacity: 0.55; background: #f7fafc; }
+        .ocr-model-rank { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #edf2f7; color: #4a5568; white-space: nowrap; }
+        .ocr-model-rank.primary { background: #6b46c1; color: #fff; }
+        .ocr-model-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; color: #2d3748; word-break: break-all; }
+        .ocr-model-desc { font-size: 11px; color: #718096; }
+        .ocr-model-tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #e9d8fd; color: #553c9a; white-space: nowrap; }
+        .ocr-model-tag.custom { background: #c6f6d5; color: #22543d; }
+        .ocr-model-tag.synced { background: #bee3f8; color: #2a4365; }
+        .ocr-model-ops { margin-left: auto; display: flex; gap: 3px; }
+        .ocr-mini-btn { background: #fff; border: 1px solid #cbd5e0; color: #4a5568; border-radius: 4px; padding: 2px 6px; font-size: 11px; cursor: pointer; line-height: 1.3; }
+        .ocr-mini-btn:hover { background: #edf2f7; }
+        .ocr-mini-btn.del { color: #e53e3e; border-color: #feb2b2; }
+        .ocr-mini-btn.del:hover { background: #fff5f5; }
+        .ocr-success-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 12px; color: #22543d; }
+        .ocr-rerun-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .ocr-rerun-controls select { padding: 4px 7px; border: 1px solid #cbd5e0; border-radius: 5px; font-size: 12px; background: #fff; max-width: 200px; }
+        .ocr-rerun-btn { background: #3182ce; color: #fff; border: none; border-radius: 5px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .ocr-rerun-btn:hover { background: #2b6cb0; }
+        .ocr-trace-box { margin-top: 8px; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 11px; color: #4a5568; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 130px; overflow-y: auto; line-height: 1.5; }
         /* 買入/賣出 modal */
         #tradeOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:2000; align-items:center; justify-content:center; }
         #tradeOverlay.active { display:flex; }
@@ -457,10 +499,33 @@
             </div>
 
             <div style="margin-top: 12px; padding: 16px; background: linear-gradient(135deg, #faf5ff, #f0e6ff); border-radius: 10px; border: 1px solid #d6bcfa;">
-                <div style="font-size: 13px; font-weight: 600; color: #553c9a; margin-bottom: 10px;">📸 快速批量匯入 (Gemini)</div>
-                <div style="font-size: 12px; color: #805ad5; margin-bottom: 12px;">上傳券商 App 截圖，AI 自動辨識多筆持股並一鍵匯入。若遇同標的會自動攤平加權計算。</div>
+                <div style="font-size: 13px; font-weight: 600; color: #553c9a; margin-bottom: 6px;">📸 快速批量匯入 (Gemini)</div>
+                <div style="font-size: 12px; color: #805ad5; margin-bottom: 10px;">上傳券商或基金 App 截圖，AI 自動辨識多筆持股/基金並一鍵匯入；遇高負載 (503/429) 自動重試並切換備援模型。</div>
+
+                <div class="ocr-model-bar">
+                    <div class="ocr-model-summary" id="ocrModelSummary">🤖 載入模型設定中...</div>
+                    <button type="button" class="ocr-model-toggle-btn" id="ocrModelToggleBtn" onclick="toggleOcrModelPanel()">⚙️ 管理 / 新增模型</button>
+                </div>
+
+                <div id="ocrModelPanel" class="ocr-model-panel" style="display:none;">
+                    <div class="ocr-model-add-row">
+                        <input type="text" id="newGeminiModelInput" placeholder="輸入最新模型 ID（如 gemini-4-carbon）" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomGeminiModel();}">
+                        <label class="ocr-pin-label" title="勾選後直接排在第 1 順位優先使用">
+                            <input type="checkbox" id="newGeminiModelPinTop" checked>
+                            <span>設為第 1 順位</span>
+                        </label>
+                        <button type="button" class="ocr-btn-add" onclick="addCustomGeminiModel()">➕ 新增</button>
+                    </div>
+                    <div class="ocr-model-actions-row">
+                        <button type="button" class="ocr-btn-discover" id="discoverModelsBtn" onclick="discoverLatestGeminiModels()">🌐 線上偵測 Google 最新可用模型</button>
+                        <button type="button" class="ocr-btn-reset" onclick="resetGeminiModels()">↺ 還原預設</button>
+                    </div>
+                    <div id="ocrDiscoverResult" class="ocr-discover-box" style="display:none;"></div>
+                    <div class="ocr-model-list-title">目前備援順序（勾選啟用，遇 503/429 自動重試並依序切換）：</div>
+                    <div id="ocrModelList" class="ocr-model-list"></div>
+                </div>
                 
-                <input type="file" id="ocrFileInput" style="display:none;" onchange="handleOcrImage(this.files[0])">
+                <input type="file" id="ocrFileInput" accept="image/*" style="display:none;" onchange="handleOcrImage(this.files[0])">
                 <div class="ocr-drop-zone" id="ocrDropZone" onclick="document.getElementById('ocrFileInput').click()">
                     <span style="font-size:28px;">📷</span>
                     <div style="margin-top:6px;"><strong>點擊上傳截圖</strong></div>
@@ -868,6 +933,7 @@ async function fetchAllTWPrices(twStocks) {
                 portfolio.forEach(s => calcStockData(s, rate));
                 saveData();
             }
+            loadGeminiModels();
             updateUI();
             loadRealized();
             renderRealized();
@@ -939,7 +1005,8 @@ async function fetchAllTWPrices(twStocks) {
         function exportData() {
             const data = {
                 portfolio: portfolio,
-                history: JSON.parse(localStorage.getItem('equityHistoryData')) || []
+                history: JSON.parse(localStorage.getItem('equityHistoryData')) || [],
+                geminiModels: geminiModels
             };
             const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
             const url = URL.createObjectURL(blob);
@@ -959,6 +1026,9 @@ async function fetchAllTWPrices(twStocks) {
                     const data = JSON.parse(e.target.result);
                     if(data.portfolio) portfolio = data.portfolio;
                     if(data.history) localStorage.setItem('equityHistoryData', JSON.stringify(data.history));
+                    if(Array.isArray(data.geminiModels) && data.geminiModels.length > 0) {
+                        localStorage.setItem(GEMINI_MODELS_STORAGE_KEY, JSON.stringify(data.geminiModels));
+                    }
                     saveData();
                     initApp();
                     alert("✅ 資料還原成功！");
@@ -2463,6 +2533,455 @@ Plotly.newPlot('lineChartEquity', [{
         // =====================================================
 
         let aiOcrProcessing = false;
+        let lastOcrFile = null;
+        let lastOcrModelUsed = '';
+
+        const GEMINI_MODELS_STORAGE_KEY = 'myPortfolioGeminiModels_v3';
+        const DEFAULT_GEMINI_MODELS = [
+            { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen・最新 4 代主力', enabled: true, source: '預設' },
+            { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash・高精準表格辨識', enabled: true, source: '預設' },
+            { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite・高速經濟備援', enabled: true, source: '預設' },
+            { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash・穩定 Flash 備援', enabled: true, source: '預設' }
+        ];
+        let geminiModels = [];
+        let lastDiscoveredModels = [];
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getGeminiApiKey() {
+            const inputVal = document.getElementById('geminiApiKey')?.value.trim() || '';
+            if (inputVal) return inputVal;
+            return (typeof _FIXED_KEY !== 'undefined' && _FIXED_KEY) ? _FIXED_KEY : '';
+        }
+
+        function loadGeminiModels() {
+            // 清除舊版預設模型清單快取，確保直接套用最新的 4 組模型
+            try {
+                localStorage.removeItem('myPortfolioGeminiModels');
+                localStorage.removeItem('myPortfolioGeminiModels_v2');
+            } catch (_) {}
+            try {
+                const raw = localStorage.getItem(GEMINI_MODELS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        geminiModels = parsed
+                            .filter(m => m && typeof m.id === 'string' && m.id.trim())
+                            .map(m => ({
+                                id: m.id.trim().replace(/^models\//i, ''),
+                                label: m.label || '',
+                                enabled: m.enabled !== false,
+                                source: m.source || '自訂'
+                            }));
+                    }
+                }
+            } catch (e) {
+                console.warn('讀取模型清單失敗，改用預設值:', e);
+            }
+            if (!geminiModels.length) {
+                geminiModels = DEFAULT_GEMINI_MODELS.map(m => ({ ...m }));
+            }
+            renderOcrModelManager();
+        }
+
+        function saveGeminiModels() {
+            localStorage.setItem(GEMINI_MODELS_STORAGE_KEY, JSON.stringify(geminiModels));
+            renderOcrModelManager();
+        }
+
+        function getActiveGeminiModels() {
+            const active = geminiModels.filter(m => m.enabled).map(m => m.id);
+            return active.length > 0 ? active : DEFAULT_GEMINI_MODELS.map(m => m.id);
+        }
+
+        function toggleOcrModelPanel() {
+            const panel = document.getElementById('ocrModelPanel');
+            const btn = document.getElementById('ocrModelToggleBtn');
+            if (!panel || !btn) return;
+            const isOpen = panel.style.display !== 'none';
+            panel.style.display = isOpen ? 'none' : 'block';
+            btn.innerText = isOpen ? '⚙️ 管理 / 新增模型' : '▴ 收合模型設定';
+        }
+
+        function renderOcrModelManager() {
+            const summaryEl = document.getElementById('ocrModelSummary');
+            const listEl = document.getElementById('ocrModelList');
+            const enabledList = geminiModels.filter(m => m.enabled);
+
+            if (summaryEl) {
+                if (enabledList.length === 0) {
+                    summaryEl.innerHTML = '⚠️ 尚未啟用任何模型（辨識時將改用預設清單）';
+                } else {
+                    const primary = escapeHtml(enabledList[0].id);
+                    const backupCount = enabledList.length - 1;
+                    summaryEl.innerHTML = `🤖 主力：<b>${primary}</b>` +
+                        (backupCount > 0 ? ` <span style="color:#805ad5;font-weight:400;">(+${backupCount} 備援)</span>` : '');
+                }
+            }
+
+            if (!listEl) return;
+            let enabledOrder = 0;
+            listEl.innerHTML = geminiModels.map((m, idx) => {
+                let rankBadge = '<span class="ocr-model-rank">停用</span>';
+                if (m.enabled) {
+                    enabledOrder++;
+                    rankBadge = enabledOrder === 1
+                        ? '<span class="ocr-model-rank primary">#1 主力</span>'
+                        : `<span class="ocr-model-rank">#${enabledOrder} 備援</span>`;
+                }
+                const tagClass = m.source === '自訂' ? 'custom' : (m.source === '官方同步' ? 'synced' : '');
+                const safeId = escapeHtml(m.id);
+                const safeLabel = escapeHtml(m.label || '');
+                const safeSource = escapeHtml(m.source || '自訂');
+                return `
+                    <div class="ocr-model-item ${m.enabled ? '' : 'disabled'}">
+                        <input type="checkbox" ${m.enabled ? 'checked' : ''} onchange="toggleGeminiModelEnabled(${idx})" title="啟用/停用此模型" style="accent-color:#6b46c1;cursor:pointer;">
+                        ${rankBadge}
+                        <div style="display:flex;flex-direction:column;min-width:0;">
+                            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                                <span class="ocr-model-id">${safeId}</span>
+                                <span class="ocr-model-tag ${tagClass}">${safeSource}</span>
+                            </div>
+                            ${safeLabel ? `<span class="ocr-model-desc">${safeLabel}</span>` : ''}
+                        </div>
+                        <div class="ocr-model-ops">
+                            <button type="button" class="ocr-mini-btn" onclick="moveGeminiModel(${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''} title="往上提高順位">▲</button>
+                            <button type="button" class="ocr-mini-btn" onclick="moveGeminiModel(${idx}, 1)" ${idx === geminiModels.length - 1 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''} title="往下降低順位">▼</button>
+                            <button type="button" class="ocr-mini-btn del" onclick="removeGeminiModel(${idx})" title="移除此模型">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addCustomGeminiModel(modelIdArg, pinTopArg, sourceTag = '自訂', descLabel = '') {
+            const input = document.getElementById('newGeminiModelInput');
+            const pinCheckbox = document.getElementById('newGeminiModelPinTop');
+            const rawId = typeof modelIdArg === 'string' ? modelIdArg : (input ? input.value : '');
+            const cleanId = rawId.trim().replace(/^models\//i, '');
+            const pinTop = typeof pinTopArg === 'boolean' ? pinTopArg : (pinCheckbox ? pinCheckbox.checked : true);
+
+            if (!cleanId) {
+                alert('請輸入模型 ID，例如 gemini-4-carbon 或 gemini-4-neon');
+                return;
+            }
+            if (!/^[a-zA-Z0-9._-]+$/.test(cleanId)) {
+                alert('模型 ID 格式不正確，只能包含英數字、連字號 (-)、底線 (_) 與小數點 (.)');
+                return;
+            }
+
+            const existingIdx = geminiModels.findIndex(m => m.id.toLowerCase() === cleanId.toLowerCase());
+            if (existingIdx !== -1) {
+                const existing = geminiModels[existingIdx];
+                existing.enabled = true;
+                if (descLabel && !existing.label) existing.label = descLabel;
+                if (pinTop && existingIdx > 0) {
+                    geminiModels.splice(existingIdx, 1);
+                    geminiModels.unshift(existing);
+                }
+            } else {
+                const newItem = {
+                    id: cleanId,
+                    label: descLabel || (sourceTag === '官方同步' ? 'Google API 最新偵測' : '手動新增模型'),
+                    enabled: true,
+                    source: sourceTag
+                };
+                if (pinTop) {
+                    geminiModels.unshift(newItem);
+                } else {
+                    geminiModels.push(newItem);
+                }
+            }
+
+            if (typeof modelIdArg !== 'string' && input) input.value = '';
+            saveGeminiModels();
+            if (lastDiscoveredModels.length > 0) renderDiscoveredModels(lastDiscoveredModels);
+        }
+
+        function toggleGeminiModelEnabled(idx) {
+            if (!geminiModels[idx]) return;
+            geminiModels[idx].enabled = !geminiModels[idx].enabled;
+            saveGeminiModels();
+        }
+
+        function moveGeminiModel(idx, delta) {
+            const target = idx + delta;
+            if (target < 0 || target >= geminiModels.length) return;
+            const tmp = geminiModels[idx];
+            geminiModels[idx] = geminiModels[target];
+            geminiModels[target] = tmp;
+            saveGeminiModels();
+        }
+
+        function removeGeminiModel(idx) {
+            if (!geminiModels[idx]) return;
+            if (geminiModels.length <= 1) {
+                alert('至少需保留 1 個模型！');
+                return;
+            }
+            geminiModels.splice(idx, 1);
+            saveGeminiModels();
+            if (lastDiscoveredModels.length > 0) renderDiscoveredModels(lastDiscoveredModels);
+        }
+
+        function resetGeminiModels() {
+            if (!confirm('確定要還原為內建預設的 Gemini 模型備援清單嗎？')) return;
+            geminiModels = DEFAULT_GEMINI_MODELS.map(m => ({ ...m }));
+            saveGeminiModels();
+            if (lastDiscoveredModels.length > 0) renderDiscoveredModels(lastDiscoveredModels);
+        }
+
+        function parseGeminiVersionScore(id) {
+            const m = id.match(/gemini-(\d+)(?:\.(\d+))?/i);
+            const major = m ? parseInt(m[1], 10) : 0;
+            const minor = m && m[2] ? parseInt(m[2], 10) : 0;
+            let tierBonus = 0;
+            if (/carbon/i.test(id)) tierBonus = 5;
+            else if (/neon/i.test(id)) tierBonus = 4;
+            else if (/hydrogen/i.test(id)) tierBonus = 3.5;
+            else if (/flash-lite/i.test(id)) tierBonus = 2;
+            else if (/flash/i.test(id)) tierBonus = 3;
+            else if (/pro/i.test(id)) tierBonus = 1;
+            const previewPenalty = /preview|exp/i.test(id) ? -0.2 : 0;
+            return major * 100 + minor * 10 + tierBonus + previewPenalty;
+        }
+
+        function renderDiscoveredModels(models) {
+            const box = document.getElementById('ocrDiscoverResult');
+            if (!box) return;
+            box.style.display = 'block';
+
+            if (!models.length) {
+                box.innerHTML = '<div style="color:#718096;">未偵測到支援影像/文字辨識的 Gemini 模型。</div>';
+                return;
+            }
+
+            const existingSet = new Set(geminiModels.map(m => m.id.toLowerCase()));
+            const unaddedCount = models.filter(m => !existingSet.has(m.id.toLowerCase())).length;
+
+            const itemsHtml = models.map((m, i) => {
+                const alreadyIn = existingSet.has(m.id.toLowerCase());
+                return `
+                    <div class="ocr-discover-item">
+                        <div style="min-width:0;">
+                            <div class="ocr-model-id">${escapeHtml(m.id)}</div>
+                            ${m.displayName ? `<div class="ocr-model-desc">${escapeHtml(m.displayName)}</div>` : ''}
+                        </div>
+                        <div style="display:flex;gap:4px;">
+                            ${alreadyIn
+                                ? '<span style="font-size:11px;color:#38a169;font-weight:600;padding:2px 6px;">✓ 已在清單</span>'
+                                : `<button type="button" class="ocr-mini-btn" style="color:#2b6cb0;border-color:#90cdf4;" onclick="addDiscoveredModel(${i}, false)">➕ 加入備援</button>
+                                   <button type="button" class="ocr-mini-btn" style="background:#6b46c1;color:#fff;border-color:#6b46c1;" onclick="addDiscoveredModel(${i}, true)">⬆️ 設為主力</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-weight:600;color:#2b6cb0;">🌐 Google API 偵測到 ${models.length} 個可用模型（依新舊排序）</span>
+                    <div style="display:flex;gap:5px;">
+                        ${unaddedCount > 0 ? `<button type="button" class="ocr-mini-btn" style="background:#3182ce;color:#fff;border-color:#3182ce;" onclick="addAllDiscoveredModels()">⚡ 加入全部未收錄 (${unaddedCount})</button>` : ''}
+                        <button type="button" class="ocr-mini-btn" onclick="document.getElementById('ocrDiscoverResult').style.display='none'">關閉</button>
+                    </div>
+                </div>
+                <div class="ocr-discover-list">${itemsHtml}</div>
+            `;
+        }
+
+        function addDiscoveredModel(idx, pinTop) {
+            const m = lastDiscoveredModels[idx];
+            if (!m) return;
+            addCustomGeminiModel(m.id, pinTop, '官方同步', m.displayName || 'Google API 最新模型');
+        }
+
+        function addAllDiscoveredModels() {
+            const existingSet = new Set(geminiModels.map(m => m.id.toLowerCase()));
+            let added = 0;
+            lastDiscoveredModels.forEach(m => {
+                if (!existingSet.has(m.id.toLowerCase())) {
+                    geminiModels.push({
+                        id: m.id,
+                        label: m.displayName || 'Google API 最新模型',
+                        enabled: true,
+                        source: '官方同步'
+                    });
+                    existingSet.add(m.id.toLowerCase());
+                    added++;
+                }
+            });
+            if (added > 0) {
+                saveGeminiModels();
+                renderDiscoveredModels(lastDiscoveredModels);
+            }
+        }
+
+        async function discoverLatestGeminiModels() {
+            const apiKey = getGeminiApiKey();
+            if (!apiKey) {
+                alert('請先確認已設定 Google AI Studio API Key！');
+                return;
+            }
+            const btn = document.getElementById('discoverModelsBtn');
+            const box = document.getElementById('ocrDiscoverResult');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = '⏳ 正在向 Google 查詢最新模型...';
+            }
+            if (box) {
+                box.style.display = 'block';
+                box.innerHTML = '<div style="color:#4a5568;">查詢 Google AI Studio 可用模型清單中...</div>';
+            }
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`;
+                const resp = await fetch(url);
+                const rawText = await resp.text();
+                let data = null;
+                try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
+
+                if (!resp.ok || !data) {
+                    const errMsg = data?.error?.message || `HTTP ${resp.status}`;
+                    throw new Error(errMsg);
+                }
+
+                const excludePattern = /embedding|imagen|veo|aqa|tts|audio|live|robotics|computer-use|image-generation|bisheng|gemma/i;
+                const found = (data.models || [])
+                    .filter(m => {
+                        const methods = m.supportedGenerationMethods || [];
+                        const id = (m.name || '').replace(/^models\//i, '');
+                        return methods.includes('generateContent') && /^gemini-/i.test(id) && !excludePattern.test(id);
+                    })
+                    .map(m => ({
+                        id: (m.name || '').replace(/^models\//i, ''),
+                        displayName: m.displayName || ''
+                    }))
+                    .sort((a, b) => parseGeminiVersionScore(b.id) - parseGeminiVersionScore(a.id) || a.id.localeCompare(b.id));
+
+                lastDiscoveredModels = found;
+                renderDiscoveredModels(found);
+            } catch (err) {
+                if (box) {
+                    box.style.display = 'block';
+                    box.innerHTML = `<div style="color:#e53e3e;">❌ 無法偵測模型：${escapeHtml(err.message || err)}<br><span style="color:#718096;">仍可直接在上方輸入框手動輸入最新模型 ID 新增。</span></div>`;
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = '🌐 線上偵測 Google 最新可用模型';
+                }
+            }
+        }
+
+        function buildOcrModelSelectOptions(selectedModel = '') {
+            const active = getActiveGeminiModels();
+            const opts = [`<option value="" ${!selectedModel ? 'selected' : ''}>自動依序備援 (${active.length} 個模型)</option>`];
+            active.forEach(id => {
+                opts.push(`<option value="${escapeHtml(id)}" ${selectedModel === id ? 'selected' : ''}>指定：${escapeHtml(id)}</option>`);
+            });
+            return opts.join('');
+        }
+
+        function retryLastOcr(specificModel = '') {
+            if (lastOcrFile && !aiOcrProcessing) {
+                handleOcrImage(lastOcrFile, specificModel);
+            }
+        }
+
+        function retryLastOcrFromSelect(selectId) {
+            const chosen = document.getElementById(selectId)?.value || '';
+            retryLastOcr(chosen);
+        }
+
+        // 多模型備援 + 退避重試（處理 503 / 429 / 500 / 502 / 504 / 非 JSON 錯誤頁）
+        async function callGeminiWithFallback(apiKey, reqBody, modelsToTry, onStatus) {
+            const maxAttemptsPerModel = 2;
+            const attemptsLog = [];
+            let lastErr = '未知錯誤';
+            let lastStatus = 0;
+
+            for (let m = 0; m < modelsToTry.length; m++) {
+                const tryModel = modelsToTry[m];
+                const tryUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(tryModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                for (let attempt = 1; attempt <= maxAttemptsPerModel; attempt++) {
+                    if (onStatus) {
+                        const queueInfo = modelsToTry.length > 1 ? ` [${m + 1}/${modelsToTry.length}]` : '';
+                        onStatus(
+                            attempt === 1
+                                ? `Gemini AI (${tryModel})${queueInfo} 分析中，請稍候...`
+                                : `模型高負載，第 ${attempt} 次重試 (${tryModel})${queueInfo}...`
+                        );
+                    }
+
+                    try {
+                        const resp = await fetch(tryUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: reqBody
+                        });
+                        lastStatus = resp.status;
+
+                        // 先讀純文字再安全解析 JSON，避免 503 回傳 HTML 頁時拋出 SyntaxError 中斷備援
+                        const rawText = await resp.text();
+                        let data = null;
+                        try {
+                            data = rawText ? JSON.parse(rawText) : null;
+                        } catch (_) {
+                            data = null;
+                        }
+
+                        if (resp.ok && data) {
+                            attemptsLog.push({ model: tryModel, attempt, status: resp.status, detail: '成功' });
+                            return { ok: true, data, model: tryModel, attemptsLog };
+                        }
+
+                        lastErr = data?.error?.message || `HTTP ${resp.status}${rawText && !data ? ' (非 JSON 回應)' : ''}`;
+                        attemptsLog.push({ model: tryModel, attempt, status: resp.status, detail: lastErr.slice(0, 80) });
+
+                        // 401 / 403 是金鑰或權限問題，換模型無效，直接停止
+                        if (resp.status === 401 || resp.status === 403) {
+                            return { ok: false, status: resp.status, message: lastErr, attemptsLog };
+                        }
+
+                        // 400 / 404 代表該型號不存在、不支援或已下架，不重試直接換下一個模型
+                        if (resp.status === 400 || resp.status === 404) {
+                            break;
+                        }
+
+                        // 429 / 500 / 502 / 503 / 504 屬暫時性異常：先等待再重試，失敗就換下一個模型
+                        const isTransient = [429, 500, 502, 503, 504].includes(resp.status);
+                        if (isTransient && attempt < maxAttemptsPerModel) {
+                            if (onStatus) {
+                                onStatus(`${tryModel} 暫時忙碌 (HTTP ${resp.status})，${(1.5 * attempt).toFixed(1)} 秒後重試...`);
+                            }
+                            await new Promise(r => setTimeout(r, 1500 * attempt));
+                            continue;
+                        }
+                        break;
+                    } catch (networkErr) {
+                        lastErr = `網路連線失敗：${networkErr.message}`;
+                        lastStatus = 0;
+                        attemptsLog.push({ model: tryModel, attempt, status: 0, detail: lastErr.slice(0, 80) });
+                        if (attempt < maxAttemptsPerModel) {
+                            await new Promise(r => setTimeout(r, 1500));
+                            continue;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            return { ok: false, status: lastStatus, message: lastErr, attemptsLog };
+        }
 
         const ocrZone = document.getElementById('ocrDropZone');
         ocrZone.addEventListener('dragover', e => { e.preventDefault(); ocrZone.classList.add('drag-over'); });
@@ -2484,29 +3003,34 @@ Plotly.newPlot('lineChartEquity', [{
             document.getElementById('ocrFileInput').value = '';
         }
 
-        async function handleOcrImage(file) {
-            if (!file || !file.type.startsWith('image/')) return;
+        async function handleOcrImage(file, overrideModel = '') {
+            if (!file || !file.type.startsWith('image/') || aiOcrProcessing) return;
 
-            const apiKey = document.getElementById('geminiApiKey').value.trim();
+            const apiKey = getGeminiApiKey();
             if (!apiKey) {
                 alert('請先在設定區填入 Google AI Studio API Key！');
                 return;
             }
 
-            const base64 = await new Promise((res, rej) => {
-                const r = new FileReader();
-                r.onload = e => res(e.target.result.split(',')[1]);
-                r.onerror = rej;
-                r.readAsDataURL(file);
-            });
+            lastOcrFile = file;
+            aiOcrProcessing = true;
+            let lastAttemptsLog = [];
 
-            const mediaType = ({'image/png':'image/png','image/webp':'image/webp','image/gif':'image/gif'})[file.type] || 'image/jpeg';
+            try {
+                const base64 = await new Promise((res, rej) => {
+                    const r = new FileReader();
+                    r.onload = e => res(e.target.result.split(',')[1]);
+                    r.onerror = rej;
+                    r.readAsDataURL(file);
+                });
 
-            document.getElementById('ocrPreviewImg').src = `data:${mediaType};base64,${base64}`;
-            document.getElementById('ocrBody').innerHTML = '<div class="ocr-status"><span class="ocr-spinner"></span>Gemini AI 分析中，請稍候...</div>';
-            document.getElementById('ocrOverlay').classList.add('active');
+                const mediaType = ({'image/png':'image/png','image/webp':'image/webp','image/gif':'image/gif'})[file.type] || 'image/jpeg';
 
-            const prompt = `分析此券商或基金平台庫存截圖，回傳純 JSON 陣列，不含 markdown 也不含任何說明文字。
+                document.getElementById('ocrPreviewImg').src = `data:${mediaType};base64,${base64}`;
+                document.getElementById('ocrBody').innerHTML = '<div class="ocr-status"><span class="ocr-spinner"></span>Gemini AI 分析中，請稍候...</div>';
+                document.getElementById('ocrOverlay').classList.add('active');
+
+                const prompt = `分析此券商或基金平台庫存截圖，回傳純 JSON 陣列，不含 markdown 也不含任何說明文字。
 格式：[{"name":"標的名稱","ticker":"代號","assetType":"現股或基金","shares":數量,"costPrice":成本均價,"price":最新淨值或現價,"market":"台股、美股、台幣或美元","navDate":"YYYY-MM-DD或空字串","dividend":累計配息數字}]
 規則：
 - assetType: 若為共同基金（出現基金名稱、庫存單位數、平均申購淨值、最新淨值等）填"基金"；股票或ETF填"現股"
@@ -2520,7 +3044,6 @@ Plotly.newPlot('lineChartEquity', [{
 - dividend: 若基金畫面有累計配息金額填該數字，無則填 0
 只回傳 JSON 陣列，不要加任何其他內容。`;
 
-            try {
                 const reqBody = JSON.stringify({
                     contents: [{
                         parts: [
@@ -2531,58 +3054,62 @@ Plotly.newPlot('lineChartEquity', [{
                     generationConfig: { temperature: 0, responseMimeType: "application/json" }
                 });
 
-                // 雙引擎備援
-                const modelsToTry = ['gemini-3.1-flash-lite', 'gemini-2.5-flash'];
-                let resp, data, lastErr;
-                
-                for (const tryModel of modelsToTry) {
-                    const tryUrl = `https://generativelanguage.googleapis.com/v1beta/models/${tryModel}:generateContent?key=${apiKey}`;
-                    try {
-                        resp = await fetch(tryUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: reqBody
-                        });
-                        data = await resp.json();
-                        if (resp.ok) break; 
-                        lastErr = data.error?.message || `HTTP ${resp.status}`;
-                        if (resp.status !== 400 && resp.status !== 404) break;
-                    } catch (networkErr) {
-                        throw new Error(`網路連線失敗：${networkErr.message}`);
-                    }
+                const modelsToTry = overrideModel ? [overrideModel] : getActiveGeminiModels();
+
+                const result = await callGeminiWithFallback(apiKey, reqBody, modelsToTry, statusText => {
+                    document.getElementById('ocrBody').innerHTML =
+                        `<div class="ocr-status"><span class="ocr-spinner"></span>${escapeHtml(statusText)}</div>`;
+                });
+                lastAttemptsLog = result.attemptsLog || [];
+
+                if (!result.ok) {
+                    if (result.status === 401) throw new Error(`認證失敗 (401)：請確認 API Key 是否正確且未過期。系統讀到=${apiKey.substring(0, 6)}...`);
+                    if (result.status === 403) throw new Error(`權限不足 (403)：${result.message}`);
+                    if (result.status === 429) throw new Error(`請求頻率超限 (429)，已嘗試 ${modelsToTry.length} 個模型皆忙碌，請稍候再重試。`);
+                    if (result.status === 503) throw new Error(`Gemini 伺服器高負載 (503)，已自動嘗試 ${modelsToTry.length} 個模型仍暫時無法回應，請等幾秒後點下方重試或指定其他模型。`);
+                    throw new Error(`${result.message} (HTTP ${result.status || '網路錯誤'})`);
                 }
 
-                if (!resp.ok) {
-                    const msg = data?.error?.message || lastErr || `HTTP ${resp.status}`;
-                    if (resp.status === 401) throw new Error(`認證失敗 (401)：請確認 API Key 是否正確且未過期。系統讀到=${apiKey.substring(0, 6)}...`);
-                    if (resp.status === 403) throw new Error(`權限不足 (403)：${msg}`);
-                    if (resp.status === 429) throw new Error(`請求頻率超限 (429)，請稍後再試。`);
-                    throw new Error(`${msg} (HTTP ${resp.status})`);
-                }
-
+                const data = result.data;
+                lastOcrModelUsed = result.model || '';
                 const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                if (!raw) throw new Error('AI 回傳空結果，請換一張更清晰的截圖。');
+                if (!raw) throw new Error(`AI (${lastOcrModelUsed}) 回傳空結果，請換一張更清晰的截圖或切換其他模型重試。`);
 
                 const cleaned = raw.replace(/```json|```/g, '').trim();
                 const match = cleaned.match(/\[[\s\S]*\]/);
-                if (!match) throw new Error('AI 無法辨識出股票資料，請確認截圖包含明確的股票表格。');
+                if (!match) throw new Error(`AI (${lastOcrModelUsed}) 無法辨識出資產表格資料，請確認截圖內容或切換高階模型（如 gemini-4-hydrogen 或 gemini-3.8-flash）重試。`);
 
                 const stocks = JSON.parse(match[0]);
-                if (!Array.isArray(stocks) || stocks.length === 0) throw new Error('辨識結果為空，請嘗試更清晰的截圖。');
+                if (!Array.isArray(stocks) || stocks.length === 0) throw new Error('辨識結果為空，請嘗試更清晰的截圖或切換其他模型。');
 
-                renderOcrTable(stocks);
+                renderOcrTable(stocks, lastOcrModelUsed);
 
             } catch (err) {
+                const safeMsg = escapeHtml(err.message || err);
+                const traceHtml = lastAttemptsLog.length > 0
+                    ? `<div class="ocr-trace-box"><b>🔍 模型嘗試紀錄：</b><br>${lastAttemptsLog.map(a => `• ${escapeHtml(a.model)} (第${a.attempt}次) → ${a.status ? 'HTTP ' + a.status : '網路異常'}：${escapeHtml(a.detail)}`).join('<br>')}</div>`
+                    : '';
                 document.getElementById('ocrBody').innerHTML =
-                    `<div class="ocr-error">❌ 辨識失敗：${err.message}</div>
-                     <p style="font-size:12px;color:#718096;margin-top:8px;">
+                    `<div class="ocr-error">❌ 辨識失敗：${safeMsg}</div>
+                     ${traceHtml}
+                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+                        <select id="ocrRetryModelSelect" style="flex:1;min-width:170px;padding:9px;border:1px solid #cbd5e0;border-radius:6px;font-size:13px;background:#fff;">
+                            ${buildOcrModelSelectOptions(overrideModel)}
+                        </select>
+                        <button type="button" class="btn-ocr-confirm" style="margin-top:0;width:auto;padding:9px 16px;background:#3182ce;" onclick="retryLastOcrFromSelect('ocrRetryModelSelect')">🔄 立即重試辨識（免重傳）</button>
+                     </div>
+                     <p style="font-size:12px;color:#718096;margin-top:10px;">
                         💡 排錯建議：<br>
-                        • 截圖需包含代號、股數、成本等欄位
+                        • 若為 503 高負載，等 5～10 秒點重試，或改選下方其他模型即可<br>
+                        • 可在紫框「⚙️ 管理 / 新增模型」點「🌐 線上偵測 Google 最新可用模型」補充最新型號<br>
+                        • 截圖需包含名稱、股數/單位數、平均成本/淨值等欄位
                      </p>`;
+            } finally {
+                aiOcrProcessing = false;
             }
         }
 
-        function renderOcrTable(stocks) {
+        function renderOcrTable(stocks, usedModel = '') {
             let rows = '';
             stocks.forEach((s, i) => {
                 const isFund = s.assetType === '基金' || s.market === '台幣' || s.market === '美元';
@@ -2595,7 +3122,7 @@ Plotly.newPlot('lineChartEquity', [{
                 rows += `<tr>
                     <td>
                         <input type="checkbox" class="ocr-row-check" data-idx="${i}" checked>
-                        <input type="hidden" id="ocr_navdate_${i}" value="${navDateVal}">
+                        <input type="hidden" id="ocr_navdate_${i}" value="${escapeHtml(navDateVal)}">
                         <input type="hidden" id="ocr_div_${i}" value="${divVal}">
                     </td>
                     <td>
@@ -2604,8 +3131,8 @@ Plotly.newPlot('lineChartEquity', [{
                             <option value="基金" ${isFund ? 'selected' : ''}>基金</option>
                         </select>
                     </td>
-                    <td><input type="text" id="ocr_name_${i}" value="${s.name || ''}"></td>
-                    <td><input type="text" id="ocr_ticker_${i}" value="${s.ticker || ''}"></td>
+                    <td><input type="text" id="ocr_name_${i}" value="${escapeHtml(s.name || '')}"></td>
+                    <td><input type="text" id="ocr_ticker_${i}" value="${escapeHtml(s.ticker || '')}"></td>
                     <td><input type="number" id="ocr_shares_${i}" value="${s.shares || 0}" min="0" step="any"></td>
                     <td><input type="number" id="ocr_cost_${i}" value="${s.costPrice || 0}" min="0" step="any"></td>
                     <td><input type="number" id="ocr_price_${i}" value="${priceVal}" min="0" step="any"></td>
@@ -2621,6 +3148,15 @@ Plotly.newPlot('lineChartEquity', [{
             });
 
             document.getElementById('ocrBody').innerHTML = `
+                <div class="ocr-success-bar">
+                    <span>✅ 由 <b>${escapeHtml(usedModel || 'Gemini AI')}</b> 辨識完成（共 ${stocks.length} 筆）</span>
+                    <div class="ocr-rerun-controls">
+                        <select id="ocrRerunModelSelect" title="選擇其他模型重新辨識同一張截圖">
+                            ${buildOcrModelSelectOptions('')}
+                        </select>
+                        <button type="button" class="ocr-rerun-btn" onclick="retryLastOcrFromSelect('ocrRerunModelSelect')">🔁 換模型重辨識</button>
+                    </div>
+                </div>
                 <div style="overflow-x:auto;">
                     <table id="ocrResultTable">
                         <thead>
