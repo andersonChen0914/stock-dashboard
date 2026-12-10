@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asset-dashboard-v3'; // 版本號 +1，強制清掉舊快取
+const CACHE_NAME = 'asset-dashboard-v4'; // 版本號 +1，強制清掉舊快取
 const STATIC_ASSETS = [
     './index.html',
     './manifest.json',
