@@ -984,6 +984,13 @@ async function fetchAllTWPrices(twStocks) {
             updateUI();
         }
 
+        function getLocalDateStr(d = new Date()) {
+            const yr = d.getFullYear();
+            const mo = String(d.getMonth() + 1).padStart(2, '0');
+            const da = String(d.getDate()).padStart(2, '0');
+            return `${yr}-${mo}-${da}`;
+        }
+
         function recordDailyEquity(totalEquity) {
             let hist;
             try {
@@ -995,16 +1002,17 @@ async function fetchAllTWPrices(twStocks) {
                 for(let i=14; i>=1; i--) {
                     const d = new Date();
                     d.setDate(d.getDate() - i);
-                    hist.push({ date: d.toISOString().split('T')[0], value: totalEquity * (0.92 + Math.random()*0.06) });
+                    hist.push({ date: getLocalDateStr(d), value: totalEquity * (0.92 + Math.random()*0.06) });
                 }
             }
-            const today = new Date().toISOString().split('T')[0];
+            const today = getLocalDateStr();
             const existingIdx = hist.findIndex(h => h.date === today);
             if(existingIdx >= 0) {
                 hist[existingIdx].value = totalEquity; 
             } else {
                 hist.push({date: today, value: totalEquity}); 
             }
+            hist.sort((a, b) => String(a.date).localeCompare(String(b.date)));
             localStorage.setItem('equityHistoryData', JSON.stringify(hist));
             return hist;
         }
@@ -1031,7 +1039,7 @@ async function fetchAllTWPrices(twStocks) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `portfolio_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.download = `portfolio_backup_${getLocalDateStr()}.json`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
@@ -1115,7 +1123,7 @@ async function fetchAllTWPrices(twStocks) {
                     const meta = data.chart.result[0].meta;
                     return {
                         nav: Number(meta.regularMarketPrice),
-                        navDate: meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000).toISOString().split('T')[0] : '',
+                        navDate: meta.regularMarketTime ? getLocalDateStr(new Date(meta.regularMarketTime * 1000)) : '',
                         name: q,
                         code: q,
                         source: 'Yahoo'
@@ -1134,7 +1142,7 @@ async function fetchAllTWPrices(twStocks) {
                         const meta = data.chart.result[0].meta;
                         return {
                             nav: Number(meta.regularMarketPrice),
-                            navDate: meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000).toISOString().split('T')[0] : '',
+                            navDate: meta.regularMarketTime ? getLocalDateStr(new Date(meta.regularMarketTime * 1000)) : '',
                             name: q,
                             code: q,
                             source: 'Yahoo'
@@ -1581,7 +1589,7 @@ async function refreshAllPrices(isAuto = false) {
             }
             const rate = parseFloat(document.getElementById('exchangeRate').value) || 32.5;
             stock.price = newNav;
-            stock.fundNavDate = new Date().toISOString().split('T')[0];
+            stock.fundNavDate = getLocalDateStr();
             calcStockData(stock, rate);
             saveData();
             updateUI();
@@ -1713,7 +1721,7 @@ async function refreshAllPrices(isAuto = false) {
                 );
                 stock.shares = newShares;
                 stock.price  = price;
-                if (isFund) stock.fundNavDate = new Date().toISOString().split('T')[0];
+                if (isFund) stock.fundNavDate = getLocalDateStr();
             } else {
                 const unit = isDeriv ? '口' : (isFund ? '單位' : '股');
                 if (qty - stock.shares > 1e-6) {
@@ -2531,8 +2539,8 @@ function updateChart() {
             const endD = new Date();
             const startD = new Date();
             startD.setDate(endD.getDate() - 14);
-            const endDateStr = endD.toISOString().split('T')[0];
-            const startDateStr = startD.toISOString().split('T')[0];
+            const endDateStr = getLocalDateStr(endD);
+            const startDateStr = getLocalDateStr(startD);
 
 Plotly.newPlot('lineChartEquity', [{
                 x: xDates,
@@ -3257,7 +3265,7 @@ Plotly.newPlot('lineChartEquity', [{
                 });
             }
 
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = getLocalDateStr();
 
             for (let i = 0; i < count; i++) {
                 const checkbox = document.querySelector(`.ocr-row-check[data-idx="${i}"]`);
