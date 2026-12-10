@@ -836,8 +836,9 @@ async function fetchAllTWPrices(twStocks) {
             const code = (stock.apiTicker || stock.name || '').replace(/\.(TW|TWO)$/i, '');
             const taxRate = /^00/.test(code) ? 0.001 : 0.003; // ETF 0.1%、個股 0.3%
             const tax = notional * taxRate;
-            const discount = parseFloat(document.getElementById('feeDiscount')?.value) || 1;
-            const fee = Math.max(notional * 0.001425 * discount, 1);
+            const rawDiscount = parseFloat(document.getElementById('feeDiscount')?.value);
+            const discount = (!isNaN(rawDiscount) && rawDiscount >= 0) ? rawDiscount : 1;
+            const fee = discount === 0 ? 0 : Math.max(notional * 0.001425 * discount, 1);
             return { tax, fee };
         }
 
@@ -1009,12 +1010,24 @@ async function fetchAllTWPrices(twStocks) {
         }
 
         function exportData() {
+            let safeHistory = [];
+            try { safeHistory = JSON.parse(localStorage.getItem('equityHistoryData')) || []; } catch (_) {}
             const data = {
                 portfolio: portfolio,
-                history: JSON.parse(localStorage.getItem('equityHistoryData')) || [],
-                geminiModels: geminiModels
+                realizedRecords: realizedRecords,
+                history: safeHistory,
+                geminiModels: geminiModels,
+                settings: {
+                    autoRefresh: document.getElementById('autoRefresh').value,
+                    exchangeRate: document.getElementById('exchangeRate').value,
+                    feeDiscount: document.getElementById('feeDiscount').value,
+                    futFeePerLot: document.getElementById('futFeePerLot').value,
+                    futAccountBalance: document.getElementById('futAccountBalance').value,
+                    futInitMargin: localStorage.getItem('myPortfolioFutInitMargin') || '0',
+                    futMaintMargin: localStorage.getItem('myPortfolioFutMaintMargin') || '0'
+                }
             };
-            const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1030,14 +1043,38 @@ async function fetchAllTWPrices(twStocks) {
             reader.onload = function(e) {
                 try {
                     const data = JSON.parse(e.target.result);
-                    if(data.portfolio) portfolio = data.portfolio;
-                    if(data.history) localStorage.setItem('equityHistoryData', JSON.stringify(data.history));
-                    if(Array.isArray(data.geminiModels) && data.geminiModels.length > 0) {
+                    if (!data || typeof data !== 'object') throw new Error('無效的備份格式');
+
+                    if (Array.isArray(data.portfolio)) {
+                        portfolio = data.portfolio;
+                    }
+                    if (Array.isArray(data.realizedRecords)) {
+                        realizedRecords = data.realizedRecords;
+                        localStorage.setItem('realizedRecordsData', JSON.stringify(realizedRecords));
+                    }
+                    if (Array.isArray(data.history)) {
+                        localStorage.setItem('equityHistoryData', JSON.stringify(data.history));
+                    }
+                    if (Array.isArray(data.geminiModels) && data.geminiModels.length > 0) {
                         localStorage.setItem(GEMINI_MODELS_STORAGE_KEY, JSON.stringify(data.geminiModels));
                     }
+                    if (data.settings && typeof data.settings === 'object') {
+                        const s = data.settings;
+                        if (s.autoRefresh !== undefined) document.getElementById('autoRefresh').value = String(s.autoRefresh);
+                        if (s.exchangeRate !== undefined) document.getElementById('exchangeRate').value = String(s.exchangeRate);
+                        if (s.feeDiscount !== undefined) document.getElementById('feeDiscount').value = String(s.feeDiscount);
+                        if (s.futFeePerLot !== undefined) document.getElementById('futFeePerLot').value = String(s.futFeePerLot);
+                        if (s.futAccountBalance !== undefined) document.getElementById('futAccountBalance').value = String(s.futAccountBalance);
+                        if (s.futInitMargin !== undefined) localStorage.setItem('myPortfolioFutInitMargin', String(s.futInitMargin));
+                        if (s.futMaintMargin !== undefined) localStorage.setItem('myPortfolioFutMaintMargin', String(s.futMaintMargin));
+                    }
+
                     saveData();
                     initApp();
-                    alert("✅ 資料還原成功！");
+                    if (document.getElementById('futuresOverviewSection')?.style.display === 'block') {
+                        renderFuturesOverview();
+                    }
+                    alert("✅ 資料還原成功！（含部位、對帳單與系統設定）");
                 } catch(err) { alert("檔案格式錯誤"); }
             };
             reader.readAsText(file);
