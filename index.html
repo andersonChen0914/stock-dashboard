@@ -81,6 +81,7 @@
         .badge-options { background-color: var(--purple); }
         .badge-futures { background-color: var(--teal); }
         .badge-pledge { background-color: var(--warning); }
+        .badge-fund { background-color: #d53f8c; }
         
         .summary-dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; margin-bottom: 25px; }
         .summary-card { padding: 15px; border-radius: 10px; text-align: center; color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: center;}
@@ -90,6 +91,7 @@
         .card-pl { background: linear-gradient(135deg, #dd6b20, #c05621); }
         .card-tw { background: linear-gradient(135deg, #38a169, #2f855a); }
         .card-us { background: linear-gradient(135deg, #805ad5, #553c9a); }
+        .card-fund { background: linear-gradient(135deg, #d53f8c, #97266d); }
         .card-ratio { background: linear-gradient(135deg, #718096, #4a5568); }
         .card-realized { background: linear-gradient(135deg, #0d9488, #0f766e); }
         .card-futures { background: linear-gradient(135deg, #b45309, #92400e); }
@@ -221,11 +223,11 @@
             <p class="trade-sub" id="tradeSubtitle"></p>
             <div style="display:flex;flex-direction:column;gap:12px;">
                 <div>
-                    <label style="font-size:13px;font-weight:600;color:#4a5568;">數量（股/口）</label>
+                    <label id="tradeQtyLabel" style="font-size:13px;font-weight:600;color:#4a5568;">數量（股/口）</label>
                     <input type="number" id="tradeShares" placeholder="輸入數量" min="0" step="any" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;margin-top:4px;box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="font-size:13px;font-weight:600;color:#4a5568;">成交均價</label>
+                    <label id="tradePriceLabel" style="font-size:13px;font-weight:600;color:#4a5568;">成交均價</label>
                     <input type="number" id="tradePrice" placeholder="輸入價格" min="0" step="any" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;margin-top:4px;box-sizing:border-box;">
                 </div>
                 <div id="tradeSummary" style="font-size:12px;color:#718096;min-height:18px;"></div>
@@ -257,12 +259,15 @@
                         <select id="mtMarket" style="width:100%;padding:9px;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;margin-top:3px;box-sizing:border-box;">
                             <option value="台股">台股</option>
                             <option value="美股">美股</option>
+                            <option value="台幣">台幣 (基金)</option>
+                            <option value="美元">美元 (基金)</option>
                         </select>
                     </div>
                     <div style="flex:1;">
                         <label style="font-size:13px;font-weight:600;color:#4a5568;">類別</label>
                         <select id="mtType" style="width:100%;padding:9px;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;margin-top:3px;box-sizing:border-box;">
                             <option value="現股">現股</option>
+                            <option value="基金">基金</option>
                             <option value="期貨">期貨</option>
                             <option value="選擇權">選擇權</option>
                         </select>
@@ -321,13 +326,13 @@
             
             <div class="form-row">
                 <div class="form-group" style="flex: 1;">
-                    <label>顯示名稱 (圖表顯示)</label>
+                    <label id="stockNameLabel">顯示名稱 (圖表顯示)</label>
                     <input type="text" id="stockName" placeholder="如: 小型國巨期 / HPQ買權" onkeydown="if(event.key === 'Enter') fetchPrice()">
                 </div>
                 <div class="form-group" style="flex: 1;">
-                    <label>API 抓價代號 (系統用)</label>
+                    <label id="apiTickerLabel">API 抓價代號 (系統用)</label>
                     <input type="text" id="apiTicker" placeholder="選填，留空則同名稱" onkeydown="if(event.key === 'Enter') fetchPrice()">
-                    <div class="hint">選擇權填專屬碼，股期填現股代號</div>
+                    <div id="apiTickerHint" class="hint">選擇權填專屬碼，股期填現股代號</div>
                 </div>
                 <div class="form-group" style="justify-content: flex-end; flex: 0.5;">
                     <button class="btn-fetch" onclick="fetchPrice()" id="fetchBtn">抓取現價 ⚡</button>
@@ -339,12 +344,13 @@
                     <label>資產類別</label>
                     <select id="assetType" onchange="onAssetTypeChange()">
                         <option value="現股">現股 / ETF</option>
+                        <option value="基金">基金 (共同基金)</option>
                         <option value="選擇權">選擇權</option>
                         <option value="期貨">期貨 (保證金交易)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>市場別</label>
+                    <label id="marketLabel">市場別</label>
                     <select id="market">
                         <option value="台股">台股</option>
                         <option value="美股">美股</option>
@@ -369,20 +375,38 @@
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>持有數量</label>
+                    <label id="sharesLabel">持有數量</label>
                     <input type="number" id="shares" placeholder="股/口/張" min="0" step="any">
                 </div>
                 <div class="form-group">
-                    <label>成本均價</label>
+                    <label id="costPriceLabel">成本均價</label>
                     <input type="number" id="costPrice" placeholder="輸入成本" min="0" step="any">
                 </div>
                 <div class="form-group">
-                    <label>目前報價</label>
+                    <label id="priceLabel">目前報價</label>
                     <input type="number" id="price" placeholder="輸入現價" min="0" step="any">
                 </div>
             </div>
 
-            <div class="form-row">
+            <div class="form-row" id="fundExtraGroup" style="display: none;">
+                <div class="form-group">
+                    <label>申購手續費 (原幣，選填)</label>
+                    <input type="number" id="fundFee" placeholder="例如 0" min="0" step="any">
+                    <div class="hint">會併入總投入成本計算報酬率</div>
+                </div>
+                <div class="form-group">
+                    <label>累積已領配息 (原幣，選填)</label>
+                    <input type="number" id="fundDividend" placeholder="例如 0" min="0" step="any">
+                    <div class="hint">配息型基金可填入，計算含息總損益</div>
+                </div>
+                <div class="form-group">
+                    <label>淨值基準日 (選填)</label>
+                    <input type="date" id="fundNavDate">
+                    <div class="hint">記錄最新淨值 (NAV) 日期</div>
+                </div>
+            </div>
+
+            <div class="form-row" id="multiplierRow">
                 <div class="form-group">
                     <label>合約乘數</label>
                     <input type="number" id="multiplier" value="1" min="0.0001" step="any">
@@ -491,6 +515,10 @@
                     <div class="summary-card-title">美股部位 <span id="usCurrencyLabel" style="font-size:10px;opacity:0.75;margin-left:2px;">NT$ ⇄ US$</span></div>
                     <div class="summary-card-value" id="dashUS">0</div>
                 </div>
+                <div class="summary-card card-fund">
+                    <div class="summary-card-title">基金部位</div>
+                    <div class="summary-card-value" id="dashFund">0</div>
+                </div>
                 <div class="summary-card card-ratio" id="dashRatioCard">
                     <div class="summary-card-title">全戶設質維持率</div>
                     <div class="summary-card-value" id="dashRatio">無借款</div>
@@ -510,6 +538,7 @@
             <div class="sub-charts-container">
                 <div id="pieChartTW" class="sub-chart"></div>
                 <div id="pieChartUS" class="sub-chart"></div>
+                <div id="pieChartFund" class="sub-chart" style="display:none;"></div>
             </div>
 
             <!-- ===== 期貨/選擇權風險總覽（預設收合，點卡片展開）===== -->
@@ -688,9 +717,25 @@ async function fetchAllTWPrices(twStocks) {
     return priceMap;
 }
 
+        // ===== 共用：資產類別與幣別判斷 =====
+        function isFundAsset(s) {
+            return !!s && s.assetType === '基金';
+        }
+        function isUSDAsset(s) {
+            return !!s && (s.market === '美股' || s.market === '美元');
+        }
+        function formatShares(s) {
+            if (isFundAsset(s)) {
+                return Number(s.shares || 0).toLocaleString(undefined, { maximumFractionDigits: 4 }) + ' <span style="font-size:11px;color:#718096;">單位</span>';
+            }
+            return s.shares;
+        }
+
         // ===== 共用：計算賣出/平倉的稅費成本 =====
         // 回傳 { tax, fee }，皆為該商品原幣別
         function calcSellCost(stock, price, qty) {
+            if (stock.assetType === '基金') return { tax: 0, fee: 0 };
+
             const mult = stock.multiplier || 1;
             const notional = price * qty * mult; // 契約金額 / 權利金 / 賣出金額
             const isFut = stock.assetType === '期貨';
@@ -724,7 +769,13 @@ async function fetchAllTWPrices(twStocks) {
             if (s.initialMargin === undefined) s.initialMargin = 0;
             if (s.maintenanceMargin === undefined) s.maintenanceMargin = 0;
             if (s.pledgeLoan === undefined) s.pledgeLoan = 0;
+            if (s.fundFee === undefined) s.fundFee = 0;
+            if (s.fundDividend === undefined) s.fundDividend = 0;
+            if (s.fundNavDate === undefined) s.fundNavDate = '';
             
+            const isUSD = isUSDAsset(s);
+            const fx = isUSD ? rate : 1;
+
             if (s.assetType === '期貨') {
                 const sideSign = s.futuresSide === 'short' ? -1 : 1;
                 const contractPL = (s.price - s.costPrice) * s.shares * s.multiplier * sideSign;
@@ -735,24 +786,36 @@ async function fetchAllTWPrices(twStocks) {
                 const netContractPL = contractPL - tax - fee;
                 s.totalCost = s.margin; 
                 s.totalValue = s.margin + netContractPL; 
-                s.totalCostTWD = s.market === '美股' ? s.totalCost * rate : s.totalCost;
-                const contractPL_TWD = s.market === '美股' ? netContractPL * rate : netContractPL;
+                s.totalCostTWD = s.totalCost * fx;
+                const contractPL_TWD = netContractPL * fx;
                 s.totalValueTWD = s.totalCostTWD + contractPL_TWD;
                 s.unrealizedPL_TWD = contractPL_TWD;
                 s.notionalValue = s.price * s.shares * s.multiplier;
                 s.equityValue = s.totalValue;
                 s.futuresLeverage = s.equityValue > 0 ? Math.abs(s.notionalValue / s.equityValue) : 0;
+            } else if (s.assetType === '基金') {
+                const fundFee = parseFloat(s.fundFee) || 0;
+                const fundDiv = parseFloat(s.fundDividend) || 0;
+                s.multiplier = 1;
+                s.totalCost = (s.shares * s.costPrice) + fundFee;
+                s.totalValue = s.shares * s.price;
+                s.totalCostTWD = s.totalCost * fx;
+                s.totalValueTWD = s.totalValue * fx;
+                s.sellTax = 0;
+                s.sellFee = 0;
+                // 基金未實現損益（扣除申購手續費、加計累積配息）
+                s.unrealizedPL_TWD = (s.totalValue - s.totalCost + fundDiv) * fx;
             } else {
                 s.totalCost = s.shares * s.costPrice * s.multiplier;
                 s.totalValue = s.shares * s.price * s.multiplier;
-                s.totalCostTWD = s.market === '美股' ? s.totalCost * rate : s.totalCost;
-                s.totalValueTWD = s.market === '美股' ? s.totalValue * rate : s.totalValue;
+                s.totalCostTWD = s.totalCost * fx;
+                s.totalValueTWD = s.totalValue * fx;
 
                 // 賣出/平倉成本：現股扣證交稅+手續費、選擇權扣期交稅+每口手續費
                 const { tax, fee } = calcSellCost(s, s.price, s.shares);
                 s.sellTax = tax;
                 s.sellFee = fee;
-                const costTWD = s.market === '美股' ? (tax + fee) * rate : (tax + fee);
+                const costTWD = (tax + fee) * fx;
                 s.unrealizedPL_TWD = s.totalValueTWD - s.totalCostTWD - costTWD;
             }
             s.returnRate = s.totalCostTWD > 0 ? (s.unrealizedPL_TWD / s.totalCostTWD) * 100 : 0;
@@ -899,12 +962,16 @@ async function fetchAllTWPrices(twStocks) {
             const type = document.getElementById('assetType').value;
             const hint = document.getElementById('multiplierHint');
             const mult = document.getElementById('multiplier');
+            const multRow = document.getElementById('multiplierRow');
             const futuresRiskGroup = document.getElementById('futuresRiskGroup');
+            const fundExtraGroup = document.getElementById('fundExtraGroup');
             const statusSelect = document.getElementById('status');
             const pledgeOption = statusSelect.querySelector('option[value="設質"]');
+            const marketSelect = document.getElementById('market');
+            const prevMarket = marketSelect.value;
 
-            // 選擇權 / 期貨不適用設質，隱藏並重置
-            if (type === '選擇權' || type === '期貨') {
+            // 選擇權 / 期貨 / 基金不適用設質，隱藏並重置
+            if (type === '選擇權' || type === '期貨' || type === '基金') {
                 if (pledgeOption) pledgeOption.style.display = 'none';
                 if (statusSelect.value === '設質') {
                     statusSelect.value = '一般';
@@ -913,6 +980,49 @@ async function fetchAllTWPrices(twStocks) {
             } else {
                 if (pledgeOption) pledgeOption.style.display = '';
             }
+
+            // 動態切換市場別 / 幣別選項與表單提示文案
+            if (type === '基金') {
+                document.getElementById('stockNameLabel').innerText = '基金名稱 (圖表顯示)';
+                document.getElementById('stockName').placeholder = '如: 安聯台灣科技基金 / 聯博全球高收債';
+                document.getElementById('apiTickerLabel').innerText = '基金代碼 / Yahoo 代碼 (選填)';
+                document.getElementById('apiTicker').placeholder = '選填，如 0P00006AAO.TW (可留空手動更新)';
+                document.getElementById('apiTickerHint').innerText = '有 Yahoo 代碼可抓淨值；一般基金留空手動填即可';
+                document.getElementById('marketLabel').innerText = '計價幣別';
+                marketSelect.innerHTML = '<option value="台幣">台幣 (TWD)</option><option value="美元">美元 (USD)</option>';
+                marketSelect.value = (prevMarket === '美元' || prevMarket === '美股') ? '美元' : '台幣';
+                document.getElementById('sharesLabel').innerText = '持有單位數';
+                document.getElementById('shares').placeholder = '支援小數，如 152.3456';
+                document.getElementById('costPriceLabel').innerText = '平均申購淨值';
+                document.getElementById('costPrice').placeholder = '輸入平均淨值';
+                document.getElementById('priceLabel').innerText = '最新淨值 (NAV)';
+                document.getElementById('price').placeholder = '輸入最新淨值';
+                document.getElementById('fetchBtn').innerText = '抓取淨值 ⚡';
+                mult.value = 1;
+                multRow.style.display = 'none';
+                fundExtraGroup.style.display = 'flex';
+                futuresRiskGroup.style.display = 'none';
+                return;
+            }
+
+            // 非基金：還原股票 / 衍生品表單文案與選項
+            document.getElementById('stockNameLabel').innerText = '顯示名稱 (圖表顯示)';
+            document.getElementById('stockName').placeholder = '如: 小型國巨期 / HPQ買權';
+            document.getElementById('apiTickerLabel').innerText = 'API 抓價代號 (系統用)';
+            document.getElementById('apiTicker').placeholder = '選填，留空則同名稱';
+            document.getElementById('apiTickerHint').innerText = '選擇權填專屬碼，股期填現股代號';
+            document.getElementById('marketLabel').innerText = '市場別';
+            marketSelect.innerHTML = '<option value="台股">台股</option><option value="美股">美股</option>';
+            marketSelect.value = (prevMarket === '美股' || prevMarket === '美元') ? '美股' : '台股';
+            document.getElementById('sharesLabel').innerText = '持有數量';
+            document.getElementById('shares').placeholder = '股/口/張';
+            document.getElementById('costPriceLabel').innerText = '成本均價';
+            document.getElementById('costPrice').placeholder = '輸入成本';
+            document.getElementById('priceLabel').innerText = '目前報價';
+            document.getElementById('price').placeholder = '輸入現價';
+            document.getElementById('fetchBtn').innerText = '抓取現價 ⚡';
+            multRow.style.display = 'flex';
+            fundExtraGroup.style.display = 'none';
 
             if (type === '期貨') {
                 hint.innerText = "小股期 100, 大股期 2000";
@@ -937,10 +1047,15 @@ async function fetchAllTWPrices(twStocks) {
         }
 
         async function fetchPrice() {
+            const assetType = document.getElementById('assetType').value;
             const inputApiTicker = document.getElementById('apiTicker').value.trim().toUpperCase();
             const inputName = document.getElementById('stockName').value.trim().toUpperCase();
             let fetchTarget = inputApiTicker || inputName;
-            
+
+            if (assetType === '基金' && !inputApiTicker) {
+                alert("基金若要自動抓淨值，請在「基金代碼 / Yahoo 代碼」填入 Yahoo 基金代號（如 0P0000XXXX.TW 或 VFIAX）；一般台灣基金可直接手動輸入最新淨值。");
+                return;
+            }
             if (!fetchTarget) {
                 alert("請至少輸入名稱或 API 代號！");
                 return;
@@ -955,7 +1070,9 @@ async function fetchAllTWPrices(twStocks) {
             priceInput.value = '';
 
             let tickersToTry = [];
-            if (/^\d{4,6}[A-Za-z]?$/.test(fetchTarget) && marketSelect.value === '台股') {
+            if (assetType === '基金') {
+                tickersToTry = [inputApiTicker];
+            } else if (/^\d{4,6}[A-Za-z]?$/.test(fetchTarget) && marketSelect.value === '台股') {
                 tickersToTry = [fetchTarget + '.TW', fetchTarget + '.TWO'];
             } else if ((fetchTarget.includes('.TW') || fetchTarget.includes('.TWO')) && marketSelect.value === '台股') {
                 tickersToTry = [fetchTarget];
@@ -965,9 +1082,10 @@ async function fetchAllTWPrices(twStocks) {
 
             let success = false;
             let currentPrice = 0;
+            let navDateStr = '';
 
-            // 台股：直接走富果 API
-            if (marketSelect.value === '台股') {
+            // 台股：直接走富果 API（基金不走富果）
+            if (assetType !== '基金' && marketSelect.value === '台股') {
                 const fuglePrice = await getTWPriceDirect(fetchTarget);
                 if (fuglePrice !== null) {
                     currentPrice = fuglePrice;
@@ -975,14 +1093,18 @@ async function fetchAllTWPrices(twStocks) {
                 }
             }
 
-            // 美股 / 富果抓不到的備援：走 GAS Yahoo
+            // 美股 / 基金 Yahoo 代碼 / 富果抓不到的備援：走 GAS Yahoo
             if (!success) for (let t of tickersToTry) {
-                const url = `${GAS_PROXY_URL}?ticker=${t}`;
+                const url = `${GAS_PROXY_URL}?ticker=${encodeURIComponent(t)}`;
                 try {
                     const response = await fetch(url);
                     const data = await response.json();
-                    if (data.chart && !data.chart.error) {
-                        currentPrice = data.chart.result[0].meta.regularMarketPrice;
+                    if (data.chart && !data.chart.error && data.chart.result?.[0]?.meta?.regularMarketPrice) {
+                        const meta = data.chart.result[0].meta;
+                        currentPrice = meta.regularMarketPrice;
+                        if (meta.regularMarketTime) {
+                            navDateStr = new Date(meta.regularMarketTime * 1000).toISOString().split('T')[0];
+                        }
                         success = true;
                         break; 
                     }
@@ -991,14 +1113,17 @@ async function fetchAllTWPrices(twStocks) {
 
             if (success) {
                 priceInput.value = currentPrice;
+                if (assetType === '基金' && navDateStr) {
+                    document.getElementById('fundNavDate').value = navDateStr;
+                }
                 if (!document.getElementById('stockName').value) {
                     document.getElementById('stockName').value = fetchTarget;
                 }
             } else {
-                alert(`找不到代號: ${fetchTarget} 的報價。請確認代號正確。`);
+                alert(`找不到代號: ${fetchTarget} 的${assetType === '基金' ? '淨值' : '報價'}。請確認代號正確${assetType === '基金' ? '，或直接手動輸入最新淨值' : ''}。`);
             }
 
-            fetchBtn.innerText = "抓取現價 ⚡";
+            fetchBtn.innerText = assetType === '基金' ? "抓取淨值 ⚡" : "抓取現價 ⚡";
             fetchBtn.style.opacity = "1";
         }
 
@@ -1029,7 +1154,8 @@ async function refreshAllPrices(isAuto = false) {
     }
     btn.innerText = "⏳ 併發抓取報價中...";
     fugleSuccessCount = 0;
-    twTotalCount = portfolio.filter(s => s.market === '台股').length;
+    const twStocks = portfolio.filter(s => !isFundAsset(s) && s.market === '台股');
+    twTotalCount = twStocks.length;
 
     // 匯率（走 GAS Yahoo）
     const ratePromise = (async () => {
@@ -1045,7 +1171,6 @@ async function refreshAllPrices(isAuto = false) {
     })();
 
     // ===== 台股：並發走富果 API =====
-    const twStocks = portfolio.filter(s => s.market === '台股');
     const twPromise = (async () => {
         if (twStocks.length === 0) return;
         let priceMap;
@@ -1065,14 +1190,21 @@ async function refreshAllPrices(isAuto = false) {
         });
     })();
 
-    // ===== 美股：走 GAS Yahoo =====
-    const usPromises = portfolio.filter(s => s.market !== '台股').map(async (s) => {
-        let ticker = s.apiTicker || s.name;
+    // ===== 美股與有填 Yahoo 代碼的基金：走 GAS Yahoo（無代碼的基金維持手動淨值）=====
+    const yahooTargets = portfolio.filter(s =>
+        (!isFundAsset(s) && s.market !== '台股') || (isFundAsset(s) && s.apiTicker && s.apiTicker.trim() !== '')
+    );
+    const usPromises = yahooTargets.map(async (s) => {
+        let ticker = isFundAsset(s) ? s.apiTicker.trim() : (s.apiTicker || s.name);
         try {
-            const response = await fetch(`${GAS_PROXY_URL}?ticker=${ticker}`);
+            const response = await fetch(`${GAS_PROXY_URL}?ticker=${encodeURIComponent(ticker)}`);
             const data = await response.json();
-            if (data.chart && !data.chart.error && data.chart.result) {
-                s.price = data.chart.result[0].meta.regularMarketPrice;
+            if (data.chart && !data.chart.error && data.chart.result?.[0]?.meta?.regularMarketPrice) {
+                const meta = data.chart.result[0].meta;
+                s.price = meta.regularMarketPrice;
+                if (isFundAsset(s) && meta.regularMarketTime) {
+                    s.fundNavDate = new Date(meta.regularMarketTime * 1000).toISOString().split('T')[0];
+                }
             }
         } catch (e) { console.error("Error fetching", ticker, e); }
     });
@@ -1120,21 +1252,24 @@ async function refreshAllPrices(isAuto = false) {
             const shares = parseFloat(document.getElementById('shares').value);
             const costPrice = parseFloat(document.getElementById('costPrice').value);
             const price = parseFloat(document.getElementById('price').value);
-            const multiplier = parseFloat(document.getElementById('multiplier').value) || 1;
+            const multiplier = assetType === '基金' ? 1 : (parseFloat(document.getElementById('multiplier').value) || 1);
             const margin = parseFloat(document.getElementById('marginInput').value) || 0;
             const futuresSide = document.getElementById('futuresSide').value;
             const pledgeLoan = status === '設質' ? (parseFloat(document.getElementById('pledgeLoanInput').value) || 0) : 0;
+            const fundFee = assetType === '基金' ? (parseFloat(document.getElementById('fundFee').value) || 0) : 0;
+            const fundDividend = assetType === '基金' ? (parseFloat(document.getElementById('fundDividend').value) || 0) : 0;
+            const fundNavDate = assetType === '基金' ? (document.getElementById('fundNavDate').value || '') : '';
             const rate = parseFloat(document.getElementById('exchangeRate').value) || 32.5;
 
             if (!displayName || isNaN(shares) || isNaN(price) || isNaN(costPrice)) {
-                alert("請完整填寫名稱、數量、成本與報價！");
+                alert(assetType === '基金' ? "請完整填寫基金名稱、單位數、平均申購淨值與最新淨值！" : "請完整填寫名稱、數量、成本與報價！");
                 return;
             }
 
             const newStock = { 
                 id: editingId !== null ? editingId : Date.now(),
                 name: displayName, apiTicker: apiTicker, assetType, market, status, shares, costPrice, price, multiplier, margin,
-                futuresSide, pledgeLoan
+                futuresSide, pledgeLoan, fundFee, fundDividend, fundNavDate
             };
 
             calcStockData(newStock, rate);
@@ -1160,6 +1295,9 @@ async function refreshAllPrices(isAuto = false) {
             document.getElementById('marginInput').value = '';
             document.getElementById('futuresSide').value = 'long';
             document.getElementById('pledgeLoanInput').value = '';
+            document.getElementById('fundFee').value = '';
+            document.getElementById('fundDividend').value = '';
+            document.getElementById('fundNavDate').value = '';
             document.getElementById('status').value = '一般';
             onStatusChange();
 
@@ -1175,16 +1313,23 @@ async function refreshAllPrices(isAuto = false) {
             document.getElementById('assetType').value = stock.assetType;
             onAssetTypeChange(); 
             
-            document.getElementById('market').value = stock.market;
-            document.getElementById('status').value = stock.status;
+            if (isFundAsset(stock)) {
+                document.getElementById('market').value = isUSDAsset(stock) ? '美元' : '台幣';
+            } else {
+                document.getElementById('market').value = stock.market;
+            }
+            document.getElementById('status').value = stock.status || '一般';
             onStatusChange();
             document.getElementById('shares').value = stock.shares;
             document.getElementById('costPrice').value = stock.costPrice;
             document.getElementById('price').value = stock.price;
-            document.getElementById('multiplier').value = stock.multiplier;
+            document.getElementById('multiplier').value = stock.multiplier || 1;
             document.getElementById('marginInput').value = stock.margin || '';
             document.getElementById('futuresSide').value = stock.futuresSide || 'long';
             document.getElementById('pledgeLoanInput').value = stock.pledgeLoan || '';
+            document.getElementById('fundFee').value = stock.fundFee || '';
+            document.getElementById('fundDividend').value = stock.fundDividend || '';
+            document.getElementById('fundNavDate').value = stock.fundNavDate || '';
             
             editingId = id;
             const btn = document.getElementById('submitBtn');
@@ -1208,6 +1353,25 @@ async function refreshAllPrices(isAuto = false) {
             updateUI();
         }
 
+        function quickUpdateNav(id) {
+            const stock = portfolio.find(s => s.id === id);
+            if (!stock) return;
+            const currencySym = isUSDAsset(stock) ? 'US$' : 'NT$';
+            const input = prompt(`請輸入「${stock.name}」最新淨值 (${currencySym})：`, stock.price);
+            if (input === null) return;
+            const newNav = parseFloat(input);
+            if (isNaN(newNav) || newNav <= 0) {
+                alert('請輸入有效的淨值數字！');
+                return;
+            }
+            const rate = parseFloat(document.getElementById('exchangeRate').value) || 32.5;
+            stock.price = newNav;
+            stock.fundNavDate = new Date().toISOString().split('T')[0];
+            calcStockData(stock, rate);
+            saveData();
+            updateUI();
+        }
+
         let tradeStockId = null;
         let tradeMode = 'buy';
 
@@ -1218,14 +1382,20 @@ async function refreshAllPrices(isAuto = false) {
             tradeMode = mode;
             const isBuy = mode === 'buy';
             const isDeriv = stock.assetType === '期貨' || stock.assetType === '選擇權';
-            const unit = isDeriv ? '口' : '股';
+            const isFund = isFundAsset(stock);
+            const unit = isDeriv ? '口' : (isFund ? '單位' : '股');
 
             document.getElementById('tradeTitle').innerText = isDeriv
                 ? (isBuy ? '📈 加碼開倉' : '📉 平倉了結')
-                : (isBuy ? '📈 買入加碼' : '📉 賣出減倉');
+                : (isFund
+                    ? (isBuy ? '📈 申購加碼' : '📉 贖回減倉')
+                    : (isBuy ? '📈 買入加碼' : '📉 賣出減倉'));
+
+            document.getElementById('tradeQtyLabel').innerText = isFund ? '數量（單位，支援小數）' : '數量（股/口）';
+            document.getElementById('tradePriceLabel').innerText = isFund ? (isBuy ? '申購淨值 (NAV)' : '贖回淨值 (NAV)') : '成交均價';
 
             document.getElementById('tradeSubtitle').innerText =
-                `${stock.name}　現持 ${stock.shares} ${unit}／均價 ${stock.costPrice}` +
+                `${stock.name}　現持 ${stock.shares} ${unit}／${isFund ? '均淨值' : '均價'} ${stock.costPrice}` +
                 (isDeriv && stock.multiplier > 1 ? `（乘數 ${stock.multiplier}）` : '');
 
             document.getElementById('tradeShares').value = '';
@@ -1235,7 +1405,9 @@ async function refreshAllPrices(isAuto = false) {
             btn.className = isBuy ? 'btn-trade-buy' : 'btn-trade-sell';
             btn.innerText = isDeriv
                 ? (isBuy ? '✅ 確認加碼' : '✅ 確認平倉')
-                : (isBuy ? '✅ 確認買入' : '✅ 確認賣出');
+                : (isFund
+                    ? (isBuy ? '✅ 確認申購' : '✅ 確認贖回')
+                    : (isBuy ? '✅ 確認買入' : '✅ 確認賣出'));
 
             // live preview
             ['tradeShares','tradePrice'].forEach(id =>
@@ -1254,29 +1426,33 @@ async function refreshAllPrices(isAuto = false) {
             if (!qty || !price) { summary.innerText = ''; return; }
 
             const isDeriv = stock.assetType === '期貨' || stock.assetType === '選擇權';
-            const unit = isDeriv ? '口' : '股';
+            const isFund = isFundAsset(stock);
+            const unit = isDeriv ? '口' : (isFund ? '單位' : '股');
             const mult = stock.multiplier || 1;
 
             if (tradeMode === 'buy') {
-                const newShares = stock.shares + qty;
+                const newShares = parseFloat((stock.shares + qty).toFixed(6));
                 const newCost   = ((stock.shares * stock.costPrice) + (qty * price)) / newShares;
-                summary.innerHTML = `${isDeriv ? '加碼後持倉' : '買後持股'} <b>${newShares}</b> ${unit}，新均價 <b>${newCost.toFixed(4)}</b>`;
+                const actionTxt = isDeriv ? '加碼後持倉' : (isFund ? '申購後持有' : '買後持股');
+                summary.innerHTML = `${actionTxt} <b>${newShares}</b> ${unit}，新${isFund ? '均淨值' : '均價'} <b>${newCost.toFixed(4)}</b>`;
             } else {
-                const remaining = stock.shares - qty;
-                if (remaining < 0) {
-                    summary.innerHTML = `<span style="color:var(--danger)">超過持有${isDeriv ? '口數' : '數量'}！</span>`;
+                const remaining = parseFloat((stock.shares - qty).toFixed(6));
+                if (remaining < -1e-6) {
+                    summary.innerHTML = `<span style="color:var(--danger)">超過持有${isDeriv ? '口數' : (isFund ? '單位數' : '數量')}！</span>`;
                     return;
                 }
+                const displayRem = Math.max(0, remaining);
                 // 預估這筆實現損益
                 const grossPL = (price - stock.costPrice) * qty * mult;
                 const { tax, fee } = calcSellCost(stock, price, qty);
                 const netPL = grossPL - tax - fee;
-                const netPL_TWD = stock.market === '美股' ? netPL * (parseFloat(document.getElementById('exchangeRate').value) || 32.5) : netPL;
+                const netPL_TWD = isUSDAsset(stock) ? netPL * (parseFloat(document.getElementById('exchangeRate').value) || 32.5) : netPL;
                 const sign = netPL_TWD >= 0 ? '+' : '';
                 const color = netPL_TWD >= 0 ? 'var(--danger)' : 'var(--success)';
+                const remTxt = isDeriv ? '平倉後剩餘' : (isFund ? '贖回後剩餘' : '賣後剩餘');
 
                 summary.innerHTML =
-                    `${isDeriv ? '平倉後剩餘' : '賣後剩餘'} <b>${remaining}</b> ${unit}，均價不變 <b>${stock.costPrice}</b><br>` +
+                    `${remTxt} <b>${displayRem}</b> ${unit}，${isFund ? '均淨值' : '均價'}不變 <b>${stock.costPrice}</b><br>` +
                     `預估實現損益：<b style="color:${color}">${sign}${netPL_TWD.toLocaleString(undefined,{maximumFractionDigits:0})}</b> TWD` +
                     (tax + fee > 0 ? `<span style="color:#a0aec0;">（含稅費 ${(tax+fee).toLocaleString(undefined,{maximumFractionDigits:0})}）</span>` : '');
             }
@@ -1289,19 +1465,21 @@ async function refreshAllPrices(isAuto = false) {
             const price = parseFloat(document.getElementById('tradePrice').value);
             if (!qty || qty <= 0 || !price || price <= 0) { alert('請填入正確的數量與價格'); return; }
             const rate = parseFloat(document.getElementById('exchangeRate').value) || 32.5;
+            const isDeriv = stock.assetType === '期貨' || stock.assetType === '選擇權';
+            const isFund = isFundAsset(stock);
 
             if (tradeMode === 'buy') {
-                const newShares = stock.shares + qty;
+                const newShares = parseFloat((stock.shares + qty).toFixed(6));
                 stock.costPrice = parseFloat(
                     (((stock.shares * stock.costPrice) + (qty * price)) / newShares).toFixed(4)
                 );
                 stock.shares = newShares;
                 stock.price  = price;
+                if (isFund) stock.fundNavDate = new Date().toISOString().split('T')[0];
             } else {
-                const isDeriv = stock.assetType === '期貨' || stock.assetType === '選擇權';
-                const unit = isDeriv ? '口' : '股';
-                if (qty > stock.shares) {
-                    alert(`${isDeriv ? '平倉' : '賣出'}${unit}數（${qty}）超過持有（${stock.shares}）`);
+                const unit = isDeriv ? '口' : (isFund ? '單位' : '股');
+                if (qty - stock.shares > 1e-6) {
+                    alert(`${isDeriv ? '平倉' : (isFund ? '贖回' : '賣出')}${unit}數（${qty}）超過持有（${stock.shares}）`);
                     return;
                 }
 
@@ -1310,7 +1488,7 @@ async function refreshAllPrices(isAuto = false) {
                 const grossPL = (price - stock.costPrice) * qty * mult;
                 const { tax, fee } = calcSellCost(stock, price, qty);
                 let netPL = grossPL - tax - fee;
-                let netPL_TWD = stock.market === '美股' ? netPL * rate : netPL;
+                let netPL_TWD = isUSDAsset(stock) ? netPL * rate : netPL;
 
                 addRealizedRecord({
                     date: new Date().toISOString(),
@@ -1324,12 +1502,14 @@ async function refreshAllPrices(isAuto = false) {
                     fee: fee,
                     pl: netPL,
                     plTWD: netPL_TWD,
-                    source: isDeriv ? '平倉' : '賣出'
+                    source: isDeriv ? '平倉' : (isFund ? '贖回' : '賣出')
                 });
 
-                stock.shares -= qty;
-                if (stock.shares === 0) {
-                    if (confirm(`「${stock.name}」已${isDeriv ? '全部平倉' : '全部賣出'}，要從投資組合移除嗎？`)) {
+                stock.shares = parseFloat(Math.max(0, stock.shares - qty).toFixed(6));
+                if (stock.shares <= 1e-6) {
+                    stock.shares = 0;
+                    const doneTxt = isDeriv ? '全部平倉' : (isFund ? '全部贖回' : '全部賣出');
+                    if (confirm(`「${stock.name}」已${doneTxt}，要從投資組合移除嗎？`)) {
                         portfolio = portfolio.filter(s => s.id !== tradeStockId);
                         closeTradeModal();
                         saveData(); updateUI(); renderRealized(); return;
@@ -1508,7 +1688,7 @@ async function refreshAllPrices(isAuto = false) {
                 const dateStr = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
                 const plClass = r.plTWD >= 0 ? 'text-profit' : 'text-loss';
                 const plSign = r.plTWD >= 0 ? '+' : '';
-                const marketBadge = r.market === '台股' ? 'badge-tw' : 'badge-us';
+                const marketBadge = r.assetType === '基金' ? 'badge-fund' : (r.market === '台股' ? 'badge-tw' : 'badge-us');
                 const costFee = (r.tax || 0) + (r.fee || 0);
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -1574,7 +1754,7 @@ async function refreshAllPrices(isAuto = false) {
             const fakeStock = { assetType: type, market, multiplier: mult, name, apiTicker: name };
             const { tax, fee } = calcSellCost(fakeStock, sell, shares);
             const netPL = grossPL - tax - fee;
-            const netPL_TWD = market === '美股' ? netPL * rate : netPL;
+            const netPL_TWD = isUSDAsset({ market }) ? netPL * rate : netPL;
             return { tax, fee, netPL, netPL_TWD };
         }
 
@@ -1625,6 +1805,7 @@ function updateDashboard() {
             let totalTWD = futBalance;
             let twTotalTWD = futBalance; // 假設期貨本金屬於台股資產
             let usTotalTWD = 0;
+            let fundTotalTWD = 0;
             let totalPL = 0;
 
             // 重新精準計算各項資產
@@ -1636,6 +1817,10 @@ function updateDashboard() {
                     totalTWD += s.unrealizedPL_TWD || 0;
                     if (s.market === '台股') twTotalTWD += s.unrealizedPL_TWD || 0;
                     if (s.market === '美股') usTotalTWD += s.unrealizedPL_TWD || 0;
+                } else if (s.assetType === '基金') {
+                    // 共同基金：獨立歸類至基金部位並計入總權益
+                    totalTWD += s.totalValueTWD || 0;
+                    fundTotalTWD += s.totalValueTWD || 0;
                 } else {
                     // 現股 / ETF：照常加計整筆總市值 (本金+損益)
                     totalTWD += s.totalValueTWD || 0;
@@ -1650,6 +1835,8 @@ function updateDashboard() {
             plElem.innerText = (totalPL > 0 ? '+' : '') + totalPL.toLocaleString(undefined, {maximumFractionDigits: 0});
             
             document.getElementById('dashTW').innerText = twTotalTWD.toLocaleString(undefined, {maximumFractionDigits: 0});
+            const fundEl = document.getElementById('dashFund');
+            if (fundEl) fundEl.innerText = fundTotalTWD.toLocaleString(undefined, {maximumFractionDigits: 0});
             
             const rate = parseFloat(document.getElementById('exchangeRate').value) || 32.5;
             const usCurrencyLabel = document.getElementById('usCurrencyLabel');
@@ -1734,24 +1921,37 @@ const totalMaintMargin = parseFloat(localStorage.getItem('myPortfolioFutMaintMar
             let skipRiskTdFor = 0; // 用於跨列合併 (rowspan) 的計數器
 
             portfolio.forEach((stock, index) => {
-                const isUS = stock.market === '美股';
+                const isFund = isFundAsset(stock);
+                const isUS = isUSDAsset(stock);
                 const marketClass = isUS ? 'badge-us' : 'badge-tw';
-                const assetBadge = stock.assetType === '選擇權' ? `<span class="badge badge-options">選擇權</span>` : (stock.assetType === '期貨' ? `<span class="badge badge-futures">期貨</span>` : '');
+                const assetBadge = stock.assetType === '選擇權'
+                    ? `<span class="badge badge-options">選擇權</span>`
+                    : (stock.assetType === '期貨'
+                        ? `<span class="badge badge-futures">期貨</span>`
+                        : (isFund ? `<span class="badge badge-fund">基金</span>` : ''));
                 const statusBadge = stock.status === '設質' ? `<span class="badge badge-pledge">設質</span>` : '';
                 
                 const currencySym = isUS ? 'US$' : 'NT$';
                 
                 let priceDisplay = `
                     <span style="color:#718096; font-size:11px;">成:</span> ${currencySym} ${stock.costPrice}<br>
-                    <span style="color:#718096; font-size:11px;">現:</span> ${currencySym} ${stock.price}
+                    <span style="color:#718096; font-size:11px;">${isFund ? '淨:' : '現:'}</span> ${currencySym} ${stock.price}
                 `;
                 
-                if (stock.assetType !== '現股') {
+                if (stock.assetType !== '現股' && !isFund) {
                     priceDisplay += ` <span class="currency-subtext">(x${stock.multiplier})</span>`;
                 }
                 if (stock.assetType === '期貨') {
                     const sideText = stock.futuresSide === 'short' ? '賣出' : '買進';
                     priceDisplay += `<br><span class="currency-subtext">${sideText} / 本金: ${currencySym} ${(stock.margin || 0).toLocaleString()}</span>`;
+                }
+                if (isFund) {
+                    if (stock.fundFee > 0) {
+                        priceDisplay += `<br><span class="currency-subtext">手續費: ${currencySym} ${Number(stock.fundFee).toLocaleString()}</span>`;
+                    }
+                    if (stock.fundDividend > 0) {
+                        priceDisplay += `<br><span class="currency-subtext">累積配息: +${currencySym} ${Number(stock.fundDividend).toLocaleString()}</span>`;
+                    }
                 }
 
                 let nameDisplay = `<strong>${stock.name}</strong>`;
@@ -1772,16 +1972,17 @@ const totalMaintMargin = parseFloat(localStorage.getItem('myPortfolioFutMaintMar
 
                 const plClass = stock.unrealizedPL_TWD > 0 ? 'text-profit' : (stock.unrealizedPL_TWD < 0 ? 'text-loss' : '');
                 const plSign = stock.unrealizedPL_TWD > 0 ? '+' : '';
+                const divTag = (isFund && stock.fundDividend > 0) ? '<div class="currency-subtext">含累積配息</div>' : '';
                 const plDisplay = (() => {
                     if (isUS && usDisplayCurrency === 'USD') {
-                        const plUSD = stock.assetType === '期貨'
+                        const plUSD = (stock.assetType === '期貨' || isFund)
                             ? (stock.unrealizedPL_TWD / rate)
                             : ((stock.totalValue || 0) - (stock.totalCost || 0));
                         const plUSDSign = plUSD > 0 ? '+' : '';
                         const plClassUSD = plUSD > 0 ? 'text-profit' : (plUSD < 0 ? 'text-loss' : '');
-                        return `<span class="${plClassUSD}">${plUSDSign}US$ ${plUSD.toLocaleString(undefined, {maximumFractionDigits: 2})}<br>(${plUSDSign}${stock.returnRate.toFixed(2)}%)</span>`;
+                        return `<span class="${plClassUSD}">${plUSDSign}US$ ${plUSD.toLocaleString(undefined, {maximumFractionDigits: 2})}<br>(${plUSDSign}${stock.returnRate.toFixed(2)}%)</span>${divTag}`;
                     }
-                    return `<span class="${plClass}">${plSign}${stock.unrealizedPL_TWD.toLocaleString(undefined, {maximumFractionDigits: 0})} <br>(${plSign}${stock.returnRate.toFixed(2)}%)</span>`;
+                    return `<span class="${plClass}">${plSign}${stock.unrealizedPL_TWD.toLocaleString(undefined, {maximumFractionDigits: 0})} <br>(${plSign}${stock.returnRate.toFixed(2)}%)</span>${divTag}`;
                 })();
 
                 // 🌟 風控指標計算區塊 (動態生成完整的 <td> 以支援 rowspan)
@@ -1845,6 +2046,16 @@ const totalMaintMargin = parseFloat(localStorage.getItem('myPortfolioFutMaintMar
                     } else {
                          riskDisplayTd = `<td><div class="risk-box"><span style="color:#718096;">無借款分配</span></div></td>`;
                     }
+                } else if (isFund) {
+                    const navDateLabel = stock.fundNavDate ? stock.fundNavDate : '尚未記錄';
+                    riskDisplayTd = `
+                        <td>
+                            <div class="risk-box">
+                                <span style="color:#718096;">淨值日:</span> <span class="risk-val">${navDateLabel}</span><br>
+                                <button onclick="quickUpdateNav(${stock.id})" style="margin-top:4px;background:#fff5f7;border:1px solid #fbb6ce;color:#b83280;font-size:11px;padding:2px 7px;border-radius:4px;font-weight:bold;cursor:pointer;">✏️ 更新淨值</button>
+                            </div>
+                        </td>
+                    `;
                 } else {
                     riskDisplayTd = `<td></td>`;
                 }
@@ -1861,7 +2072,7 @@ const totalMaintMargin = parseFloat(localStorage.getItem('myPortfolioFutMaintMar
                         ${assetBadge}
                         ${statusBadge}
                     </td>
-                    <td>${stock.shares}</td>
+                    <td>${formatShares(stock)}</td>
                     <td>${priceDisplay}</td>
                     <td>${totalDisplay}</td>
                     <td>${plDisplay}</td>
@@ -1871,8 +2082,8 @@ const totalMaintMargin = parseFloat(localStorage.getItem('myPortfolioFutMaintMar
                         <button class="btn-action btn-delete" onclick="deleteStock(${stock.id})">刪除</button>
                         ${(() => {
                             const isDeriv = stock.assetType === '期貨' || stock.assetType === '選擇權';
-                            const buyLabel  = isDeriv ? '加碼' : '買入';
-                            const sellLabel = isDeriv ? '平倉' : '賣出';
+                            const buyLabel  = isDeriv ? '加碼' : (isFund ? '申購' : '買入');
+                            const sellLabel = isDeriv ? '平倉' : (isFund ? '贖回' : '賣出');
                             return `<button class="btn-action" style="background:var(--danger);color:white;" onclick="openTradeModal(${stock.id},'buy')">${buyLabel}</button><button class="btn-action" style="background:var(--success);color:white;" onclick="openTradeModal(${stock.id},'sell')">${sellLabel}</button>`;
                         })()}
                     </td>
@@ -1966,22 +2177,30 @@ function updateChart() {
                 Plotly.purge('pieChartTotal');
                 Plotly.purge('pieChartTW');
                 Plotly.purge('pieChartUS');
+                Plotly.purge('pieChartFund');
+                const fundChartEl = document.getElementById('pieChartFund');
+                if (fundChartEl) fundChartEl.style.display = 'none';
                 Plotly.purge('lineChartEquity');
                 return;
             }
 
-            // 將資料重新分類：現股獨立顯示，期貨合併為單一區塊「期貨戶權益」
+            // 將資料重新分類：現股與基金獨立顯示，期貨合併為單一區塊「期貨戶權益」
             let chartDataTotal = [];
             let chartDataTW = [];
             let chartDataUS = [];
+            let chartDataFund = [];
 
-            // 把現股分類塞進去
+            // 把現股與基金分類塞進去
             portfolio.forEach(s => {
                 if (s.assetType === '現股') {
                     const item = { name: s.name + (s.status === '設質' ? ' (設質)' : ''), value: Math.max(0, s.totalValueTWD) };
                     chartDataTotal.push(item);
                     if (s.market === '台股') chartDataTW.push(item);
                     if (s.market === '美股') chartDataUS.push(item);
+                } else if (s.assetType === '基金') {
+                    const item = { name: s.name, value: Math.max(0, s.totalValueTWD) };
+                    chartDataTotal.push(item);
+                    chartDataFund.push(item);
                 }
             });
 
@@ -2047,6 +2266,23 @@ function updateChart() {
                     title: centerTitle(usData.totalValueSum, false)
                 }], getLayout('美股資產分佈'), {responsive: true, displayModeBar: false});
             } else { Plotly.purge('pieChartUS'); }
+
+            // 繪製：基金圓餅圖（有基金部位時才顯示）
+            const fundChartEl = document.getElementById('pieChartFund');
+            if (chartDataFund.reduce((a, s) => a + s.value, 0) > 0) {
+                if (fundChartEl) fundChartEl.style.display = 'block';
+                const fundData = getChartData(chartDataFund);
+                Plotly.newPlot('pieChartFund', [{
+                    values: fundData.values, labels: fundData.labels, text: fundData.customTexts,
+                    type: 'pie', textinfo: 'label+percent', textposition: 'inside', insidetextorientation: 'horizontal',
+                    hovertemplate: '<b>%{label}</b><br>%{text}<br>佔比: %{percent}<extra></extra>',
+                    hole: 0.55, marker: { line: { color: '#ffffff', width: 1 } },
+                    title: centerTitle(fundData.totalValueSum, false)
+                }], getLayout('基金資產分佈'), {responsive: true, displayModeBar: false});
+            } else {
+                Plotly.purge('pieChartFund');
+                if (fundChartEl) fundChartEl.style.display = 'none';
+            }
 
             // 繪製：歷史淨值增長曲線 (取總資產)
             const totalValueSum = chartDataTotal.reduce((a, s) => a + s.value, 0);
@@ -2145,14 +2381,16 @@ Plotly.newPlot('lineChartEquity', [{
             document.getElementById('ocrBody').innerHTML = '<div class="ocr-status"><span class="ocr-spinner"></span>Gemini AI 分析中，請稍候...</div>';
             document.getElementById('ocrOverlay').classList.add('active');
 
-            const prompt = `分析此券商庫存截圖，回傳純 JSON 陣列，不含 markdown 也不含任何說明文字。
-格式：[{"name":"股票名稱","ticker":"代號","shares":數量,"costPrice":成本均價,"market":"台股或美股"}]
+            const prompt = `分析此券商或基金平台庫存截圖，回傳純 JSON 陣列，不含 markdown 也不含任何說明文字。
+格式：[{"name":"標的名稱","ticker":"代號","assetType":"現股或基金","shares":數量,"costPrice":成本均價,"price":最新淨值或現價,"market":"台股、美股、台幣或美元"}]
 規則：
-- name: 股票中文名稱（或英文）
-- ticker: 股票代號（台股純數字如0050，美股英文如AAPL）
-- shares: 持有股數（數字）
-- costPrice: 每股成本均價（數字，若截圖有顯示均價或成本則取該欄位）
-- market: 純數字代號判斷為"台股"，英文代號為"美股"
+- assetType: 若為共同基金（出現基金名稱、單位數、參考淨值/平均淨值等）填"基金"；股票或ETF填"現股"
+- name: 股票或基金名稱
+- ticker: 股票代號（台股純數字如0050，美股英文如AAPL）；基金若無代號可留空字串""
+- shares: 持有股數或基金單位數（數字，基金可含小數）
+- costPrice: 每股成本均價或平均申購淨值（數字；基金若僅有投資金額與單位數，可用投資金額除以單位數換算）
+- price: 最新股價或最新參考淨值（數字，若截圖未顯示則填與 costPrice 相同）
+- market: 現股依代號判斷"台股"或"美股"；基金依計價幣別填"台幣"或"美元"
 只回傳 JSON 陣列，不要加任何其他內容。`;
 
             try {
@@ -2220,17 +2458,30 @@ Plotly.newPlot('lineChartEquity', [{
         function renderOcrTable(stocks) {
             let rows = '';
             stocks.forEach((s, i) => {
-                const isUS = s.market === '美股';
+                const isFund = s.assetType === '基金' || s.market === '台幣' || s.market === '美元';
+                const marketVal = isFund
+                    ? ((s.market === '美元' || s.market === '美股') ? '美元' : '台幣')
+                    : (s.market === '美股' ? '美股' : '台股');
+                const priceVal = (s.price && s.price > 0) ? s.price : (s.costPrice || 0);
                 rows += `<tr>
                     <td><input type="checkbox" class="ocr-row-check" data-idx="${i}" checked></td>
+                    <td>
+                        <select id="ocr_type_${i}">
+                            <option value="現股" ${!isFund ? 'selected' : ''}>現股</option>
+                            <option value="基金" ${isFund ? 'selected' : ''}>基金</option>
+                        </select>
+                    </td>
                     <td><input type="text" id="ocr_name_${i}" value="${s.name || ''}"></td>
                     <td><input type="text" id="ocr_ticker_${i}" value="${s.ticker || ''}"></td>
                     <td><input type="number" id="ocr_shares_${i}" value="${s.shares || 0}" min="0" step="any"></td>
                     <td><input type="number" id="ocr_cost_${i}" value="${s.costPrice || 0}" min="0" step="any"></td>
+                    <td><input type="number" id="ocr_price_${i}" value="${priceVal}" min="0" step="any"></td>
                     <td>
                         <select id="ocr_market_${i}">
-                            <option value="台股" ${!isUS ? 'selected' : ''}>台股</option>
-                            <option value="美股" ${isUS ? 'selected' : ''}>美股</option>
+                            <option value="台股" ${marketVal === '台股' ? 'selected' : ''}>台股</option>
+                            <option value="美股" ${marketVal === '美股' ? 'selected' : ''}>美股</option>
+                            <option value="台幣" ${marketVal === '台幣' ? 'selected' : ''}>台幣(基金)</option>
+                            <option value="美元" ${marketVal === '美元' ? 'selected' : ''}>美元(基金)</option>
                         </select>
                     </td>
                 </tr>`;
@@ -2240,12 +2491,12 @@ Plotly.newPlot('lineChartEquity', [{
                 <div style="overflow-x:auto;">
                     <table id="ocrResultTable">
                         <thead>
-                            <tr><th>✓</th><th>名稱</th><th>代號</th><th>股數</th><th>成本均價</th><th>市場</th></tr>
+                            <tr><th>✓</th><th>類別</th><th>名稱</th><th>代號</th><th>股數/單位</th><th>成本均價</th><th>現價/淨值</th><th>市場/幣別</th></tr>
                         </thead>
                         <tbody>${rows}</tbody>
                     </table>
                 </div>
-                <p style="font-size:11px;color:#718096;margin:10px 0 0;">⚠️ 現價暫填成本，匯入後請點「🔄 一鍵閃電更新」取得最新市價。</p>
+                <p style="font-size:11px;color:#718096;margin:10px 0 0;">⚠️ 股票現價若暫填成本，匯入後請點「🔄 一鍵閃電更新」；基金可直接使用辨識出的最新淨值。</p>
                 <button class="btn-ocr-confirm" onclick="confirmOcrImport(${stocks.length})">✅ 匯入勾選的標的</button>
             `;
         }
@@ -2264,36 +2515,60 @@ Plotly.newPlot('lineChartEquity', [{
 
             const mode = document.querySelector('input[name="ocrImportMode"]:checked')?.value || 'add';
 
-            // 先掃一遍取得這批資料涉及哪些市場
-            const marketsInBatch = new Set();
+            // 先掃一遍取得這批資料涉及哪些「類別+市場」分組，避免覆蓋基金誤刪股票
+            const groupsInBatch = new Set();
+            let hasStockToFetch = false;
             for (let i = 0; i < count; i++) {
                 const checkbox = document.querySelector(`.ocr-row-check[data-idx="${i}"]`);
                 if (checkbox && checkbox.checked) {
-                    marketsInBatch.add(document.getElementById(`ocr_market_${i}`).value);
+                    const typeVal = document.getElementById(`ocr_type_${i}`)?.value || '現股';
+                    let marketVal = document.getElementById(`ocr_market_${i}`).value;
+                    if (typeVal === '基金') {
+                        marketVal = (marketVal === '美元' || marketVal === '美股') ? '美元' : '台幣';
+                    } else {
+                        marketVal = (marketVal === '美股' || marketVal === '美元') ? '美股' : '台股';
+                    }
+                    groupsInBatch.add(`${typeVal}|${marketVal}`);
                 }
             }
 
             if (mode === 'overwrite') {
-                const marketList = [...marketsInBatch].join('、');
-                if (!confirm(`⚠️ 確定要清空現有「${marketList}」的持股，並以此次辨識結果取代嗎？\n（其他市場的持股不受影響）`)) return;
-                // 只清除與這批相同市場的持股
-                portfolio = portfolio.filter(s => !marketsInBatch.has(s.market));
+                const groupLabels = [...groupsInBatch].map(g => {
+                    const [t, m] = g.split('|');
+                    return t === '基金' ? `${m}基金` : m;
+                }).join('、');
+                if (!confirm(`⚠️ 確定要清空現有「${groupLabels}」的部位，並以此次辨識結果取代嗎？\n（其他類別與市場不受影響）`)) return;
+                portfolio = portfolio.filter(s => {
+                    const sType = s.assetType === '基金' ? '基金' : '現股';
+                    if (s.assetType === '期貨' || s.assetType === '選擇權') return true;
+                    return !groupsInBatch.has(`${sType}|${s.market}`);
+                });
             }
+
+            const todayStr = new Date().toISOString().split('T')[0];
 
             for (let i = 0; i < count; i++) {
                 const checkbox = document.querySelector(`.ocr-row-check[data-idx="${i}"]`);
                 if (!checkbox || !checkbox.checked) continue;
 
+                const assetType = document.getElementById(`ocr_type_${i}`)?.value || '現股';
                 const name = document.getElementById(`ocr_name_${i}`).value.trim().toUpperCase();
                 const ticker = document.getElementById(`ocr_ticker_${i}`).value.trim().toUpperCase();
                 const shares = parseFloat(document.getElementById(`ocr_shares_${i}`).value) || 0;
                 const costPrice = parseFloat(document.getElementById(`ocr_cost_${i}`).value) || 0;
-                const market = document.getElementById(`ocr_market_${i}`).value;
+                const ocrPrice = parseFloat(document.getElementById(`ocr_price_${i}`)?.value) || costPrice;
+                let market = document.getElementById(`ocr_market_${i}`).value;
+                if (assetType === '基金') {
+                    market = (market === '美元' || market === '美股') ? '美元' : '台幣';
+                } else {
+                    market = (market === '美股' || market === '美元') ? '美股' : '台股';
+                }
 
                 if (!name || shares <= 0) continue;
+                if (assetType !== '基金' || ticker) hasStockToFetch = true;
 
                 const existingStock = portfolio.find(s => {
-                    if (s.market !== market || s.status !== '一般' || s.assetType !== '現股') return false;
+                    if (s.market !== market || s.status !== '一般' || s.assetType !== assetType) return false;
                     const existingTicker = s.apiTicker || s.name;
                     const newTicker = ticker || name;
                     return (existingTicker === newTicker) || 
@@ -2305,12 +2580,13 @@ Plotly.newPlot('lineChartEquity', [{
                 if (existingStock) {
                     const oldTotalCost = existingStock.shares * existingStock.costPrice; 
                     const newTotalCost = shares * costPrice;                             
-                    const totalShares = existingStock.shares + shares;                   
+                    const totalShares = parseFloat((existingStock.shares + shares).toFixed(6));
                     const newAverageCost = (oldTotalCost + newTotalCost) / totalShares;  
 
                     existingStock.shares = totalShares;
                     existingStock.costPrice = parseFloat(newAverageCost.toFixed(4));     
-                    existingStock.price = costPrice;                                     
+                    existingStock.price = ocrPrice;
+                    if (assetType === '基金') existingStock.fundNavDate = todayStr;
                     
                     if (!existingStock.apiTicker && ticker) existingStock.apiTicker = ticker;
                     if (name && name !== ticker) existingStock.name = name;
@@ -2321,14 +2597,17 @@ Plotly.newPlot('lineChartEquity', [{
                         id: Date.now() + i,
                         name: name,
                         apiTicker: ticker !== name ? ticker : '',
-                        assetType: '現股',
+                        assetType: assetType,
                         market: market,
                         status: '一般',
                         shares: shares,
                         costPrice: costPrice,
-                        price: costPrice,
+                        price: ocrPrice,
                         multiplier: 1,
-                        margin: 0
+                        margin: 0,
+                        fundFee: 0,
+                        fundDividend: 0,
+                        fundNavDate: assetType === '基金' ? todayStr : ''
                     };
                     calcStockData(newStock, rate);
                     portfolio.push(newStock);
@@ -2346,15 +2625,19 @@ Plotly.newPlot('lineChartEquity', [{
             closeOcrModal();
             document.getElementById('ocrFileInput').value = '';
             
-            const doUpdate = confirm(`✅ 成功匯入並合併 ${importedCount} 筆持股！\n\n是否立即自動抓取現價？`);
-            if (doUpdate) refreshAllPrices(false);
+            if (hasStockToFetch) {
+                const doUpdate = confirm(`✅ 成功匯入並合併 ${importedCount} 筆部位！\n\n是否立即自動抓取最新報價？`);
+                if (doUpdate) refreshAllPrices(false);
+            } else {
+                alert(`✅ 成功匯入 ${importedCount} 筆基金部位！`);
+            }
         }
 
 
 
         // iOS 圓餅圖 tooltip：點圖內 → 顯示，點圖外 → 立即消失（與淨值曲線相同邏輯）
         if (isTouchDevice) {
-            const _pieIds = ['pieChartTotal', 'pieChartTW', 'pieChartUS'];
+            const _pieIds = ['pieChartTotal', 'pieChartTW', 'pieChartUS', 'pieChartFund'];
             document.addEventListener('click', function(e) {
                 const onPie = _pieIds.some(function(id) {
                     var el = document.getElementById(id);
